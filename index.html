@@ -69,16 +69,11 @@ nav a:hover{color:var(--gold)}
   object-fit:cover;
   object-position:center;
   z-index:0;
-  transform:scale(1.04);
-  animation:grillZoom 35s ease-in-out infinite alternate;
-  filter:brightness(1.08) saturate(1.10);
+  transform:none;
+  animation:none;
+  filter:none;
+  will-change:auto;
 }
-
-@keyframes grillZoom{
-  from{transform:scale(1.04)}
-  to{transform:scale(1.08)}
-}
-
 @media(max-width:700px){
   .hero-video{
     animation-duration:45s;

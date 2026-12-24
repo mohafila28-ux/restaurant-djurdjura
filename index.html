@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100e0b">
+<meta name="description" content="مطعم جرجرة في بشار - أطباق متنوعة، مشويات، بيتزا ووجبات شهية.">
+<title>مطعم جرجرة | مذاق لا يُقاوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#d8ad62;--cream:#f7edda;--dark:#100e0b;--panel:#1b1813;--muted:#b6aa98}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--dark);color:var(--cream);overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+img{display:block;width:100%;object-fit:cover}
+header{position:fixed;z-index:20;top:0;width:100%;padding:17px 7%;display:flex;align-items:center;justify-content:space-between;background:#100e0bd9;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+.logo{font-size:25px;font-weight:900;color:var(--gold)}
+.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--cream);text-align:center}
+nav{display:flex;gap:27px;color:#eee0cb;font-size:13px}
+nav a:hover{color:var(--gold)}
+.header-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--gold);background:var(--gold);color:#17110a;padding:11px 20px;border-radius:4px;font-weight:800;transition:.3s}
+.btn:hover{background:transparent;color:var(--gold);transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--gold)}
+.hero{min-height:780px;height:100vh;max-height:950px;position:relative;display:flex;align-items:center;padding:120px 9% 70px;background:linear-gradient(90deg,#100e0b 4%,#100e0bd9 43%,#100e0b30 100%),url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=2000&q=85') center/cover}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:170px;background:linear-gradient(transparent,var(--dark))}
+.hero-content{position:relative;z-index:2;max-width:650px;animation:rise 1s ease}
+.eyebrow{color:var(--gold);letter-spacing:3px;font-size:12px;font-weight:800}
+.hero h1{font-size:clamp(45px,7vw,88px);line-height:1.25;margin:22px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#d4c7b5;line-height:2.1;max-width:510px;font-size:16px;margin-bottom:30px}
+.hero-buttons{display:flex;gap:13px;flex-wrap:wrap}
+.hero-note{margin-top:45px;color:#c7b9a5;font-size:12px}
+.hero-note span{color:var(--gold);margin-left:9px}
+@keyframes rise{from{opacity:0;transform:translateY(35px)}to{opacity:1;transform:translateY(0)}}
+section{padding:100px 8%}
+.section-head{text-align:center;margin-bottom:45px}
+.section-head small{color:var(--gold);letter-spacing:3px;font-weight:800}
+.section-head h2{font-size:clamp(30px,4vw,45px);margin:12px 0}
+.section-head p{color:var(--muted);font-size:14px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:-35px;position:relative;z-index:3;padding:0 8%}
+.feature{background:var(--panel);border:1px solid #d8ad6225;padding:25px;text-align:center}
+.feature b{display:block;color:var(--gold);font-size:18px;margin-bottom:5px}
+.feature span{font-size:12px;color:var(--muted)}
+.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:35px}
+.cat{padding:10px 20px;border:1px solid #5a4932;background:transparent;color:var(--cream);border-radius:30px;font-size:13px}
+.cat.active,.cat:hover{background:var(--gold);color:#17110a;border-color:var(--gold)}
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.food-card{background:var(--panel);border:1px solid #ffffff10;overflow:hidden;transition:.35s}
+.food-card:hover{transform:translateY(-7px);border-color:#d8ad6270}
+.food-image{height:230px;position:relative;overflow:hidden}
+.food-image img{height:100%;transition:transform .7s}
+.food-card:hover .food-image img{transform:scale(1.08)}
+.tag{position:absolute;top:14px;right:14px;background:var(--gold);color:#17110a;padding:5px 12px;font-size:10px;font-weight:800}
+.food-info{padding:20px}
+.food-info h3{font-size:19px;margin-bottom:8px}
+.food-info p{font-size:12px;color:var(--muted);min-height:42px;line-height:1.8}
+.food-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:17px}
+.price{color:var(--gold);font-weight:900;font-size:18px}
+.add{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:8px 13px;border-radius:3px;font-size:12px}
+.add:hover{background:var(--gold);color:#17110a}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center;background:#17140f}
+.story-image{height:480px;position:relative}
+.story-image img{height:100%}
+.story-image:after{content:"";position:absolute;inset:15px -15px -15px 15px;border:1px solid var(--gold);z-index:0;pointer-events:none}
+.story-text{position:relative}
+.story-text h2{font-size:clamp(30px,4vw,47px);margin:15px 0;line-height:1.5}
+.story-text h2 span{color:var(--gold)}
+.story-text p{color:var(--muted);line-height:2.2;font-size:14px;margin-bottom:22px}
+.gallery-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:210px 210px;gap:13px}
+.gallery-grid img{height:100%;transition:.4s}
+.gallery-grid img:hover{filter:brightness(1.2)}
+.gallery-grid img:first-child{grid-row:span 2}
+.contact{background:linear-gradient(#100e0be8,#100e0bf0),url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80') center/cover;text-align:center}
+.contact h2{font-size:42px;margin:15px 0}
+.contact p{color:var(--muted);margin-bottom:25px}
+.contact-details{display:flex;justify-content:center;gap:35px;flex-wrap:wrap;margin:30px 0;color:var(--gold)}
+footer{padding:30px 8%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px;border-top:1px solid #ffffff15}
+.cart-fab{position:fixed;bottom:22px;left:22px;z-index:30;border:0;border-radius:50px;background:var(--gold);color:#17110a;padding:14px 22px;font-weight:900;box-shadow:0 5px 25px #0008}
+.cart-count{background:#17110a;color:white;border-radius:50%;padding:2px 7px;margin-right:7px}
+.overlay{position:fixed;inset:0;background:#000b;z-index:40;display:none;justify-content:center;align-items:center;padding:15px}
+.overlay.show{display:flex}
+.cart-panel{background:#1b1813;border:1px solid #d8ad6260;width:100%;max-width:480px;max-height:90vh;overflow:auto;padding:25px}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{background:none;border:0;color:white;font-size:25px}
+.cart-item{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #ffffff15;font-size:13px}
+.cart-item button{background:none;border:0;color:#e58b70}
+.total{display:flex;justify-content:space-between;margin:20px 0;font-size:19px;color:var(--gold);font-weight:900}
+.field{width:100%;background:#100e0b;border:1px solid #51432e;color:white;padding:13px;margin:7px 0;font:inherit;border-radius:3px}
+.cart-panel .btn{width:100%;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:850px){
+ nav{display:none}
+ .hero{min-height:720px;background-position:60% center}
+ .menu-grid{grid-template-columns:repeat(2,1fr)}
+ .story{grid-template-columns:1fr}
+ .story-image{height:350px}
+ .features{grid-template-columns:1fr;margin-top:0;padding-top:20px}
+}
+@media(max-width:560px){
+ header{padding:13px 5%}
+ .logo{font-size:21px}
+ .header-actions .btn{padding:9px 11px;font-size:11px}
+ .hero{height:88vh;min-height:650px;padding:120px 7% 60px;background-position:58% center}
+ .hero h1{font-size:48px}
+ section{padding:75px 6%}
+ .menu-grid{grid-template-columns:1fr}
+ .food-image{height:240px}
+ .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:170px 170px}
+ .gallery-grid img:first-child{grid-row:auto}
+ .contact h2{font-size:32px}
+ footer{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#">جَرْجَرَة <small>RESTAURANT DJURDJURA</small></a>
+  <nav>
+    <a href="#home">الرئيسية</a><a href="#menu">قائمة الطعام</a><a href="#story">قصتنا</a><a href="#gallery">معرض الصور</a><a href="#contact">اتصل بنا</a>
+  </nav>
+  <div class="header-actions"><a class="btn" href="#menu">اطلب الآن</a></div>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="hero-content">
+  <div class="eyebrow">تجربة طعام استثنائية • بشار</div>
+  <h1>نكهة تحكي<br><span>حكاية جرجرة</span></h1>
+  <p>من الأطباق الأصيلة إلى النكهات العصرية، اكتشف تجربة تجمع بين جودة المكونات ومتعة المذاق في كل لقمة.</p>
+  <div class="hero-buttons">
+   <a class="btn" href="#menu">اكتشف قائمتنا</a>
+   <a class="btn btn-outline" href="#contact">تواصل معنا</a>
+  </div>
+  <div class="hero-note"><span>✦</span> مذاق لا يُقاوم <span>✦</span> جودة في كل تفصيل</div>
+ </div>
+</section>
+
+<div class="features">
+ <div class="feature"><b>✦ مكونات مختارة</b><span>جودة نهتم بها في كل طبق</span></div>
+ <div class="feature"><b>♨ مذاق طازج</b><span>تحضير بعناية وشغف</span></div>
+ <div class="feature"><b>⌖ خدمة التوصيل</b><span>نصلك أينما كنت في بشار</span></div>
+</div>
+
+<section id="menu">
+ <div class="section-head"><small>اكتشف النكهات</small><h2>قائمة الطعام</h2><p>اختر ما تشتهيه ودع المذاق يتحدث.</p></div>
+ <div class="categories" id="categories"></div>
+ <div class="menu-grid" id="menuGrid"></div>
+ <p style="text-align:center;color:#a99b88;font-size:11px;margin-top:25px">* القائمة والأسعار المعروضة تجريبية، وسيتم استبدالها ببيانات المطعم الحقيقية.</p>
+</section>
+
+<section class="story" id="story">
+ <div class="story-image"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=85" alt="أطباق شهية على المائدة" loading="lazy"></div>
+ <div class="story-text">
+  <div class="eyebrow">روح الضيافة الجزائرية</div>
+  <h2>أكثر من مجرد وجبة،<br><span>إنها تجربة مذاق.</span></h2>
+  <p>في مطعم جرجرة، نحتفي بتنوع المطبخ ونمزج بين الأصالة واللمسة العصرية. نطمح أن تكون كل زيارة لحظة تستحق التذكر.</p>
+  <a class="btn" href="#contact">زورونا في بشار</a>
+ </div>
+</section>
+
+<section id="gallery">
+ <div class="section-head"><small>من عالم النكهات</small><h2>لقطات شهية</h2><p>صور توضيحية مؤقتة لأجواء وأطباق المطعم.</p></div>
+ <div class="gallery-grid">
+  <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80" alt="طبق طعام" loading="lazy">
+  <img src="https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=80" alt="بيتزا" loading="lazy">
+  <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80" alt="برغر" loading="lazy">
+  <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80" alt="مشويات" loading="lazy">
+  <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80" alt="بيتزا" loading="lazy">
+ </div>
+</section>
+
+<section class="contact" id="contact">
+ <div class="eyebrow">يسعدنا استقبالكم</div>
+ <h2>لنجعل وجبتك القادمة مميزة</h2>
+ <p>للطلب والاستفسار، تواصل معنا مباشرة.</p>
+ <div class="contact-details"><span>☎ 0676 86 45 12</span><span>⌖ بشار، الجزائر</span><span>♨ توصيل واستلام</span></div>
+ <a class="btn" href="https://wa.me/213676864512" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+</section>
+</main>
+
+<footer><div class="logo">جَرْجَرَة</div><div>© 2026 مطعم جرجرة - بشار. جميع الحقوق محفوظة.</div><div>مذاق لا يُقاوم ✦</div></footer>
+
+<button class="cart-fab" onclick="openCart()">🛒 سلة الطلبات <span class="cart-count" id="cartCount">0</span></button>
+
+<div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
+ <div class="cart-panel">
+  <div class="cart-head"><h2>سلة طلباتك</h2><button class="close" onclick="closeCart()">×</button></div>
+  <div id="cartItems"><div class="empty">سلتك فارغة حالياً</div></div>
+  <div class="total"><span>المجموع التقديري</span><span id="cartTotal">0 دج</span></div>
+  <input class="field" id="customerName" placeholder="اسمك">
+  <input class="field" id="customerPhone" placeholder="رقم هاتفك" type="tel">
+  <input class="field" id="customerAddress" placeholder="عنوان التوصيل (إن وجد)">
+  <select class="field" id="deliveryType"><option value="توصيل إلى المنزل">توصيل إلى المنزل</option><option value="استلام من المطعم">استلام من المطعم</option></select>
+  <button class="btn" onclick="sendOrder()">إرسال الطلب عبر واتساب</button>
+ </div>
+</div>
+
+<script>
+const dishes=[
+{id:1,name:"كسكس جزائري",cat:"تقليدي",price:1200,desc:"طبق كسكس غني بالنكهات والخضار.",img:"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80"},
+{id:2,name:"لحم مشوي",cat:"مشويات",price:1800,desc:"قطع لحم مشوية بتتبيلة شهية.",img:"https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80"},
+{id:3,name:"بيتزا مميزة",cat:"بيتزا",price:1400,desc:"بيتزا بالجبن والمكونات المختارة.",img:"https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=700&q=80"},
+{id:4,name:"برغر كلاسيكي",cat:"وجبات سريعة",price:1100,desc:"برغر شهي مع الخبز الطري والصوص.",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80"},
+{id:5,name:"طبق مشويات مشكل",cat:"مشويات",price:2200,desc:"تشكيلة مشويات متنوعة ولذيذة.",img:"https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=700&q=80"},
+{id:6,name:"حلوى الشوكولاتة",cat:"حلويات",price:700,desc:"تحلية لذيذة لمحبي الشوكولاتة.",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=700&q=80"},
+{id:7,name:"عصير طبيعي",cat:"مشروبات",price:400,desc:"مشروب منعش بطعم الفاكهة.",img:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=700&q=80"}
+];
+let cart=[];
+let activeCategory="الكل";
+const categories=["الكل","تقليدي","مشويات","بيتزا","وجبات سريعة","حلويات","مشروبات"];
+function renderCategories(){
+ document.getElementById("categories").innerHTML=categories.map(c=>`<button class="cat ${activeCategory===c?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join("");
+}
+function renderMenu(){
+ const items=activeCategory==="الكل"?dishes:dishes.filter(d=>d.cat===activeCategory);
+ document.getElementById("menuGrid").innerHTML=items.map(d=>`
+ <article class="food-card">
+  <div class="food-image"><img src="${d.img}" alt="${d.name}" loading="lazy"><span class="tag">اختيار مميز</span></div>
+  <div class="food-info"><h3>${d.name}</h3><p>${d.desc}</p>
+  <div class="food-bottom"><span class="price">${d.price.toLocaleString("en-US")} دج</span><button class="add" onclick="addToCart(${d.id})">+ أضف للسلة</button></div></div>
+ </article>`).join("");
+}
+function setCategory(c){activeCategory=c;renderCategories();renderMenu()}
+function addToCart(id){const d=dishes.find(x=>x.id===id);const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...d,qty:1});updateCart()}
+function changeQty(id,delta){const item=cart.find(x=>x.id===id);if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);updateCart()}
+function updateCart(){
+ document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
+ document.getElementById("cartTotal").textContent=cart.reduce((s,x)=>s+x.price*x.qty,0).toLocaleString("en-US")+" دج";
+ document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><span>${x.name}<br><small>${x.price.toLocaleString("en-US")} دج</small></span><span><button onclick="changeQty(${x.id},-1)">−</button> ${x.qty} <button onclick="changeQty(${x.id},1)">+</button></span></div>`).join(""):'<div class="empty">سلتك فارغة حالياً</div>';
+}
+function openCart(){document.getElementById("cartOverlay").classList.add("show")}
+function closeCart(){document.getElementById("cartOverlay").classList.remove("show")}
+function sendOrder(){
+ if(!cart.length){alert("أضف طبقاً واحداً على الأقل إلى السلة.");return}
+ const name=document.getElementById("customerName").value.trim();
+ const phone=document.getElementById("customerPhone").value.trim();
+ const address=document.getElementById("customerAddress").value.trim();
+ const delivery=document.getElementById("deliveryType").value;
+ if(!name||!phone){alert("يرجى إدخال الاسم ورقم الهاتف.");return}
+ const lines=cart.map(x=>`- ${x.name} × ${x.qty} = ${(x.price*x.qty).toLocaleString("en-US")} دج`).join("\n");
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ const message=`السلام عليكم، أريد تقديم طلب من مطعم جرجرة:\n\n${lines}\n\nالمجموع التقديري: ${total.toLocaleString("en-US")} دج\nالاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${address||"غير محدد"}\nطريقة الاستلام: ${delivery}\n\nهذه أسعار تجريبية، يرجى تأكيد السعر والتوفر.`;
+ window.open("https://wa.me/213676864512?text="+encodeURIComponent(message),"_blank");
+}
+renderCategories();renderMenu();updateCart();
+</script>
+</body>
+</html>

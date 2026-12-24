@@ -823,7 +823,6 @@ async function loadOrders(){
 }
 
 let salesChartInstance = null;
-
 function updateOrderStats(){
  $("ordersTotal").textContent=orders.length;
  $("ordersPending").textContent=orders.filter(o=>o.status==="pending").length;
@@ -892,6 +891,44 @@ function updateOrderStats(){
  const canvas=$("salesChart");
 
  if(canvas && window.Chart){
+  if(salesChartInstance){
+   salesChartInstance.destroy();
+  }
+
+  salesChartInstance=new Chart(canvas.getContext("2d"),{
+   type:"line",
+   data:{
+    labels:labels,
+    datasets:[{
+     label:"المبيعات بالدينار",
+     data:values,
+     borderColor:"#d8ad62",
+     backgroundColor:"rgba(216,173,98,0.15)",
+     fill:true,
+     tension:0.35,
+     borderWidth:3,
+     pointRadius:5,
+     pointBackgroundColor:"#d8ad62"
+    }]
+   },
+   options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    animation:{duration:800},
+    plugins:{
+     legend:{labels:{color:"#fff"}}
+    },
+    scales:{
+     x:{ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}},
+     y:{beginAtZero:true,ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}}
+    }
+   }
+  });
+
+  setTimeout(()=>{
+   salesChartInstance.resize();
+  },300);
+ }
   if(salesChartInstance){
    salesChartInstance.destroy();
   }

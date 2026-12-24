@@ -471,21 +471,69 @@ async function loadMenuFromDatabase(){
   }
  }catch(error){console.warn("Supabase menu load:",error.message);}
 }
+
 async function adminLogin(){
- const email=document.getElementById("adminEmail").value.trim();
- const password=document.getElementById("adminPassword").value;
- adminMessage("جارٍ تسجيل الدخول...","loginStatus");
- if(!email||!password){adminMessage("أدخل البريد الإلكتروني وكلمة المرور.","loginStatus");return;}
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){adminMessage("تعذر تسجيل الدخول: "+error.message,"loginStatus");return;}
- const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",data.user.id).maybeSingle();
- if(adminError||!admin){await db.auth.signOut();adminMessage("هذا الحساب ليس مضافاً كمدير للمطعم.","loginStatus");return;}
- adminSession=data.session;
- document.getElementById("adminLogin").classList.add("admin-hidden");
- document.getElementById("adminDashboard").classList.remove("admin-hidden");
- adminMessage("تم تسجيل الدخول بنجاح.");
- await refreshAdminDishes();
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  adminMessage("جارٍ تسجيل الدخول...","loginStatus");
+
+  if(!email || !password){
+    adminMessage("أدخل البريد الإلكتروني وكلمة المرور.","loginStatus");
+    return;
+  }
+
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error){
+      adminMessage("خطأ تسجيل الدخول: " + error.message,"loginStatus");
+      return;
+    }
+
+    console.log("AUTH USER ID:", data.user.id);
+
+    const {data:admin,error:adminError} = await db
+      .from("admins")
+      .select("user_id")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    console.log("ADMIN RESULT:",admin);
+    console.log("ADMIN ERROR:",adminError);
+
+    if(adminError){
+      adminMessage(
+        "خطأ قراءة المدير: " + adminError.message +
+        " | Code: " + adminError.code,
+        "loginStatus"
+      );
+      return;
+    }
+
+    if(!admin){
+      await db.auth.signOut();
+      adminMessage("لم يتم العثور على سجل المدير المطابق لهذا الحساب.","loginStatus");
+      return;
+    }
+
+    adminSession = data.session;
+
+    document.getElementById("adminLogin").classList.add("admin-hidden");
+    document.getElementById("adminDashboard").classList.remove("admin-hidden");
+
+    adminMessage("تم تسجيل الدخول بنجاح.");
+    await refreshAdminDishes();
+
+  } catch(err) {
+    console.error("ADMIN LOGIN ERROR:",err);
+    adminMessage("حدث خطأ: " + err.message,"loginStatus");
+  }
 }
+
 async function adminLogout(){await db.auth.signOut();adminSession=null;document.getElementById("adminDashboard").classList.add("admin-hidden");document.getElementById("adminLogin").classList.remove("admin-hidden");document.getElementById("adminPassword").value="";adminMessage("تم تسجيل الخروج.","loginStatus");}
 async function refreshAdminDishes(){
  const box=document.getElementById("adminDishList");box.textContent="جارٍ تحميل القائمة...";

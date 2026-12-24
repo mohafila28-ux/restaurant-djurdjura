@@ -19,8 +19,25 @@ a{text-decoration:none;color:inherit}
 button{font:inherit;cursor:pointer}
 img{display:block;width:100%;object-fit:cover}
 header{position:fixed;z-index:20;top:0;width:100%;padding:17px 7%;display:flex;align-items:center;justify-content:space-between;background:#100e0bd9;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
-.logo{font-size:25px;font-weight:900;color:var(--gold)}
-.logo small{display:block;font-size:9px;letter-spacing:4px;color:var(--cream);text-align:center}
+.logo{
+  font-size:27px;
+  font-weight:900;
+  color:var(--gold);
+  text-decoration:none;
+  letter-spacing:1px;
+  text-shadow:0 0 12px #d8ad6255;
+}
+.logo span{
+  display:block;
+}
+.logo small{
+  display:block;
+  font-size:9px;
+  letter-spacing:4px;
+  color:var(--cream);
+  text-align:center;
+  margin-top:4px;
+}
 nav{display:flex;gap:27px;color:#eee0cb;font-size:13px}
 nav a:hover{color:var(--gold)}
 .header-actions{display:flex;gap:10px;align-items:center}
@@ -168,7 +185,10 @@ footer{padding:30px 8%;display:flex;justify-content:space-between;gap:15px;flex-
 </head>
 <body>
 <header>
-  <a class="logo" href="#">جَرْجَرَة <small>RESTAURANT DJURDJURA</small></a>
+ <a class="logo" href="#">
+  <span>✦ جَرْجَرَة ✦</span>
+  <small>RESTAURANT DJURDJURA</small>
+</a>
   <nav>
     <a href="#home">الرئيسية</a><a href="#menu">قائمة الطعام</a><a href="#story">قصتنا</a><a href="#gallery">معرض الصور</a><a href="#contact">اتصل بنا</a>
   </nav>

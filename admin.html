@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
 :root{
  --bg:#090b0b;--panel:#111514;--panel2:#171d1b;
@@ -20,39 +21,33 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-se
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;
- background:radial-gradient(ellipse at 50% 20%,#263127 0%,#090b0b 65%)}
-.login-card{width:100%;max-width:430px;background:#111715;border:1px solid #3c392d;
- border-radius:25px;padding:35px;box-shadow:0 25px 90px #0009}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#263127 0%,#090b0b 65%)}
+.login-card{width:100%;max-width:430px;background:#111715;border:1px solid #3c392d;border-radius:25px;padding:35px;box-shadow:0 25px 90px #0009}
 .brand{text-align:center;margin-bottom:28px}
-.brand-mark{width:66px;height:66px;border:1px solid var(--gold);border-radius:20px;
- display:grid;place-items:center;margin:0 auto 13px;color:var(--gold);font-size:30px}
+.brand-mark{width:66px;height:66px;border:1px solid var(--gold);border-radius:20px;display:grid;place-items:center;margin:0 auto 13px;color:var(--gold);font-size:30px}
 .brand h1{margin:0;color:var(--gold2);font-size:25px}
 .brand p{color:var(--muted);font-size:12px;margin:5px 0}
 .field{margin:15px 0}
 .field label{display:block;font-size:13px;color:#c8c8bc;margin-bottom:7px}
-.field input,.field textarea,.field select,.search-input{
- width:100%;background:#0b100e;border:1px solid var(--line);color:white;
- border-radius:11px;padding:13px;outline:none
-}
+.field input,.field textarea,.field select,.search-input{width:100%;background:#0b100e;border:1px solid var(--line);color:white;border-radius:11px;padding:13px;outline:none}
 .field input:focus,.field textarea:focus,.field select:focus,.search-input:focus{border-color:var(--gold)}
 .btn{border:0;border-radius:11px;padding:11px 17px;font-weight:800;transition:.2s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-gold{background:linear-gradient(135deg,var(--gold2),#b58a43);color:#17130b}
 .btn-gold:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .btn-dark{background:#202824;color:#e9e9df;border:1px solid var(--line)}
 .btn-danger{background:#492222;color:#ffb4b4;border:1px solid #703535}
+.btn-success{background:#173b2a;color:#a5edbd;border:1px solid #2c6746}
 .btn-small{padding:7px 11px;font-size:12px}
 .full{width:100%}
 .message{font-size:13px;min-height:24px;margin-top:12px;color:var(--gold2)}
 .layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-.sidebar{background:#0d1210;border-left:1px solid var(--line);padding:25px 17px;
- position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.sidebar{background:#0d1210;border-left:1px solid var(--line);padding:25px 17px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 .sidebar .brand{margin-bottom:30px}
 .sidebar .brand-mark{width:52px;height:52px;font-size:24px}
 .sidebar .brand h1{font-size:20px}
 .nav-title{font-size:11px;color:#727c75;padding:10px 13px}
-.nav-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:right;
- background:transparent;border:0;color:#aeb8b0;padding:13px;border-radius:12px;margin:3px 0}
+.nav-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:right;background:transparent;border:0;color:#aeb8b0;padding:13px;border-radius:12px;margin:3px 0}
 .nav-btn:hover,.nav-btn.active{background:#25271e;color:var(--gold2)}
 .nav-icon{font-size:19px;width:25px;text-align:center}
 .sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
@@ -60,18 +55,15 @@ button{cursor:pointer}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
 .topbar h2{margin:0;font-size:24px}
 .topbar p{color:var(--muted);margin:4px 0;font-size:13px}
-.admin-chip{background:#1b2821;border:1px solid #35523f;color:#8fe0ad;
- border-radius:30px;padding:8px 13px;font-size:12px}
+.admin-chip{background:#1b2821;border:1px solid #35523f;color:#8fe0ad;border-radius:30px;padding:8px 13px;font-size:12px}
 .section{display:none}
 .section.active{display:block}
 .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
 .section-heading h2{font-size:20px;margin:0}
 .section-heading p{font-size:12px;color:var(--muted);margin:4px 0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
-.stat{background:linear-gradient(145deg,#171e1b,#101513);border:1px solid var(--line);
- border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
-.stat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;
- background:#d6ad620c;left:-15px;top:-20px}
+.stat{background:linear-gradient(145deg,#171e1b,#101513);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;background:#d6ad620c;left:-15px;top:-20px}
 .stat-label{font-size:12px;color:var(--muted)}
 .stat-value{font-size:30px;font-weight:900;color:var(--gold2);margin-top:8px}
 .stat-icon{font-size:20px}
@@ -82,15 +74,21 @@ button{cursor:pointer}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th{text-align:right;color:#a9b0a9;font-size:12px;font-weight:600;padding:13px;border-bottom:1px solid var(--line)}
-td{padding:13px;border-bottom:1px solid #202824;font-size:13px}
+td{padding:13px;border-bottom:1px solid #202824;font-size:13px;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 .dish-cell{display:flex;align-items:center;gap:11px;min-width:190px}
 .dish-cell img{width:52px;height:48px;object-fit:cover;border-radius:10px;background:#252a27}
 .dish-name{font-weight:800}
 .dish-category{font-size:11px;color:var(--muted)}
-.status{display:inline-flex;padding:5px 10px;border-radius:30px;font-size:11px}
+.status{display:inline-flex;padding:5px 10px;border-radius:30px;font-size:11px;white-space:nowrap}
 .status.on{background:#173b2a;color:#8be0aa}
 .status.off{background:#3b2424;color:#f0a1a1}
+.status.pending{background:#49391d;color:#f2d69b}
+.status.accepted{background:#193a4a;color:#a8dfff}
+.status.preparing{background:#45315b;color:#ddc1ff}
+.status.ready{background:#19473e;color:#a4efda}
+.status.delivered{background:#173b2a;color:#8be0aa}
+.status.rejected{background:#3b2424;color:#f0a1a1}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .toolbar .search-input{flex:1;min-width:180px}
@@ -99,29 +97,29 @@ tr:last-child td{border-bottom:0}
 .form-grid .wide{grid-column:1/-1}
 .check-line{display:flex;align-items:center;gap:10px;color:#d8d8ce;font-size:13px;margin:12px 0}
 .check-line input{accent-color:var(--gold);width:18px;height:18px}
-.image-preview{width:100%;height:180px;border:1px dashed #5b5948;border-radius:13px;
- display:grid;place-items:center;overflow:hidden;color:var(--muted);background:#0b100e}
+.image-preview{width:100%;height:180px;border:1px dashed #5b5948;border-radius:13px;display:grid;place-items:center;overflow:hidden;color:var(--muted);background:#0b100e}
 .image-preview img{width:100%;height:100%;object-fit:cover}
 .empty{text-align:center;color:var(--muted);padding:35px}
-.notice{padding:14px;border-radius:12px;background:#272316;border:1px solid #54462b;
- color:#e8d2a3;font-size:12px;line-height:1.9;margin-bottom:18px}
+.notice{padding:14px;border-radius:12px;background:#272316;border:1px solid #54462b;color:#e8d2a3;font-size:12px;line-height:1.9;margin-bottom:18px}
 .coming{padding:45px 20px;text-align:center;color:var(--muted)}
 .coming .big{font-size:42px;margin-bottom:10px}
 .coming h3{color:var(--gold2)}
-.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:none;
- align-items:center;justify-content:center;padding:15px}
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}
 .modal-backdrop.show{display:flex}
-.modal{background:#121816;border:1px solid #4b4736;border-radius:20px;
- padding:23px;width:100%;max-width:650px;max-height:92vh;overflow:auto}
+.modal{background:#121816;border:1px solid #4b4736;border-radius:20px;padding:23px;width:100%;max-width:650px;max-height:92vh;overflow:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 .modal-head h3{margin:0;color:var(--gold2)}
 .close{background:#292e2a;color:white;border:0;border-radius:9px;padding:7px 12px}
-.toast{position:fixed;bottom:22px;left:22px;z-index:50;padding:13px 18px;
- background:#1c2b22;border:1px solid #477b56;color:#b8f0c6;border-radius:12px;
- box-shadow:0 10px 35px #0008;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s}
+.toast{position:fixed;bottom:22px;left:22px;z-index:50;padding:13px 18px;background:#1c2b22;border:1px solid #477b56;color:#b8f0c6;border-radius:12px;box-shadow:0 10px 35px #0008;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s;max-width:90vw}
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.error{background:#351d1d;border-color:#804242;color:#ffbaba}
-.mobile-menu{display:none}
+.order-items{padding:12px;background:#0b100e;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.order-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.order-item:last-child{border-bottom:0}
+.order-info{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.order-info div{background:#0b100e;padding:12px;border-radius:10px;border:1px solid var(--line)}
+.order-info small{display:block;color:var(--muted);font-size:11px}
+.order-info strong{display:block;margin-top:5px;overflow-wrap:anywhere}
 @media(max-width:950px){
  .layout{grid-template-columns:1fr}
  .sidebar{height:auto;position:relative;padding:12px;display:block;border-left:0;border-bottom:1px solid var(--line)}
@@ -143,9 +141,11 @@ tr:last-child td{border-bottom:0}
  .form-grid .wide{grid-column:auto}
  .section-heading{align-items:flex-start;flex-direction:column}
  .login-card{padding:25px}
+ .order-info{grid-template-columns:1fr}
 }
 </style>
 </head>
+
 <body>
 
 <!-- تسجيل الدخول -->
@@ -216,8 +216,7 @@ tr:last-child td{border-bottom:0}
     <div class="stat"><div class="stat-label">الأقسام المختلفة</div><div class="stat-value" id="statCategories">—</div><div class="stat-icon">▦</div></div>
    </div>
    <div class="notice">
-    هذه الإحصائيات تُقرأ مباشرة من جدول قائمة الطعام في قاعدة البيانات.
-    لا تعرض مبيعات أو عدد طلبات لأن نظام الطلبات غير مربوط بقاعدة بيانات بعد.
+    إحصائيات الأطباق تُقرأ مباشرة من قاعدة البيانات. يمكنك متابعة الطلبات الحقيقية من قسم الطلبات.
    </div>
    <div class="panel">
     <div class="panel-title">
@@ -257,13 +256,70 @@ tr:last-child td{border-bottom:0}
    </div>
   </section>
 
-  <!-- الطلبات -->
+  <!-- إدارة الطلبات الجديدة -->
   <section class="section" id="section-orders">
-   <div class="panel coming">
-    <div class="big">▤</div>
-    <h3>إدارة الطلبات</h3>
-    <p>هذا القسم جاهز للتطوير، لكنه غير مربوط بجدول طلبات حالياً.</p>
-    <p>لإظهار الطلبات وقبولها أو رفضها نحتاج إنشاء جدول للطلبات وربطه بالموقع.</p>
+   <div class="section-heading">
+    <div>
+     <h2>إدارة طلبات الزبائن</h2>
+     <p>متابعة الطلبات وتأكيدها وإدارة مراحل تجهيزها</p>
+    </div>
+    <button class="btn btn-gold" id="refreshOrders">↻ تحديث الطلبات</button>
+   </div>
+
+   <div class="stats">
+    <div class="stat">
+     <div class="stat-label">إجمالي الطلبات</div>
+     <div class="stat-value" id="ordersTotal">0</div>
+     <div class="stat-icon">▤</div>
+    </div>
+    <div class="stat">
+     <div class="stat-label">طلبات جديدة</div>
+     <div class="stat-value" id="ordersPending">0</div>
+     <div class="stat-icon">◷</div>
+    </div>
+    <div class="stat">
+     <div class="stat-label">قيد التحضير</div>
+     <div class="stat-value" id="ordersPreparing">0</div>
+     <div class="stat-icon">♨</div>
+    </div>
+    <div class="stat">
+     <div class="stat-label">طلبات مكتملة</div>
+     <div class="stat-value" id="ordersDelivered">0</div>
+     <div class="stat-icon">✓</div>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="toolbar">
+     <input class="search-input" id="searchOrders" placeholder="ابحث باسم الزبون أو رقم الهاتف أو رقم الطلب...">
+     <select id="filterOrders">
+      <option value="all">كل الطلبات</option>
+      <option value="pending">طلبات جديدة</option>
+      <option value="accepted">مقبولة</option>
+      <option value="preparing">قيد التحضير</option>
+      <option value="ready">جاهزة</option>
+      <option value="delivered">تم التسليم</option>
+      <option value="rejected">مرفوضة</option>
+     </select>
+    </div>
+
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>رقم الطلب</th>
+        <th>الزبون</th>
+        <th>التاريخ</th>
+        <th>المجموع</th>
+        <th>الحالة</th>
+        <th>الإجراءات</th>
+       </tr>
+      </thead>
+      <tbody id="ordersTable">
+       <tr><td colspan="6" class="empty">افتح قسم الطلبات لتحميل البيانات.</td></tr>
+      </tbody>
+     </table>
+    </div>
    </div>
   </section>
 
@@ -272,8 +328,8 @@ tr:last-child td{border-bottom:0}
    <div class="panel coming">
     <div class="big">▣</div>
     <h3>إدارة المخزون</h3>
-    <p>يمكن إضافة إدارة الكميات والتنبيه عند نفاد المنتجات في مرحلة لاحقة.</p>
-    <p>هذا القسم غير مفعّل حالياً لأنه يحتاج جدول مخزون مستقل.</p>
+    <p>إدارة الكميات والتنبيه عند نفاد المنتجات تحتاج جدول مخزون مستقل.</p>
+    <p>هذا القسم غير مفعّل حالياً.</p>
    </div>
   </section>
 
@@ -281,11 +337,10 @@ tr:last-child td{border-bottom:0}
   <section class="section" id="section-settings">
    <div class="panel">
     <div class="panel-title"><h3>معلومات الاتصال</h3></div>
-    <p class="muted">هذه البيانات للعرض فقط حالياً. تغييرها من هنا يحتاج ربط إعدادات المطعم بجدول مستقل.</p>
+    <p class="muted">هذه البيانات للعرض فقط حالياً.</p>
     <div class="field"><label>اسم المطعم</label><input value="مطعم جرجرة" disabled></div>
     <div class="field"><label>المدينة</label><input value="بشار - الجزائر" disabled></div>
     <div class="field"><label>رقم الهاتف</label><input value="0676864512" disabled></div>
-    <div class="notice">تخصيص اسم المطعم ورقم الهاتف والشعار والصور من لوحة الإدارة يحتاج إضافة جدول إعدادات وربطه بالموقع الرئيسي.</div>
    </div>
   </section>
  </main>
@@ -335,6 +390,18 @@ tr:last-child td{border-bottom:0}
   </form>
  </div>
 </div>
+
+<!-- نافذة تفاصيل الطلب -->
+<div class="modal-backdrop" id="orderModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h3>تفاصيل الطلب</h3>
+   <button class="close" id="closeOrderModal">إغلاق ✕</button>
+  </div>
+  <div id="orderDetailsContent"></div>
+ </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -344,18 +411,22 @@ const SUPABASE_ANON_KEY = "sb_publishable_l7Z5vXYISJRxQ7fOonofGA_rZ0kroRh";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const BUCKET = "djurdjura-food";
+
 let dishes = [];
+let orders = [];
 let currentUser = null;
 let previewUrl = null;
+let loadingOrders = false;
 
 const $ = id => document.getElementById(id);
 
-function toast(message, error=false){
+function toast(message,error=false){
  const el=$("toast");
  el.textContent=message;
  el.classList.toggle("error",error);
  el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),3200);
+ clearTimeout(el._timer);
+ el._timer=setTimeout(()=>el.classList.remove("show"),3500);
 }
 
 function safe(value){
@@ -366,6 +437,19 @@ function safe(value){
 
 function money(value){
  return Number(value||0).toLocaleString("fr-FR")+" دج";
+}
+
+const statusNames={
+ pending:"طلب جديد",
+ accepted:"مقبول",
+ rejected:"مرفوض",
+ preparing:"قيد التحضير",
+ ready:"جاهز للاستلام",
+ delivered:"تم التسليم"
+};
+
+function statusBadge(status){
+ return `<span class="status ${safe(status)}">${safe(statusNames[status]||status)}</span>`;
 }
 
 // التحقق من أن المستخدم مدير مسجل في جدول admins
@@ -419,13 +503,14 @@ async function logout(){
  await db.auth.signOut();
  currentUser=null;
  dishes=[];
+ orders=[];
  $("app").classList.add("hidden");
  $("loginScreen").classList.remove("hidden");
  $("loginPassword").value="";
  $("loginMessage").textContent="تم تسجيل الخروج.";
 }
 
-// تحميل القائمة
+// تحميل قائمة الطعام
 async function loadDishes(){
  $("dishTable").innerHTML='<tr><td colspan="5" class="empty">جارٍ تحميل القائمة...</td></tr>';
 
@@ -435,7 +520,7 @@ async function loadDishes(){
 
  if(error){
   $("dishTable").innerHTML='<tr><td colspan="5" class="empty">خطأ: '+safe(error.message)+'</td></tr>';
-  toast("تعذر تحميل القائمة.",true);
+  toast("تعذر تحميل القائمة: "+error.message,true);
   return;
  }
 
@@ -667,7 +752,204 @@ async function deleteDish(id){
  toast("تم حذف الطبق.");
 }
 
+// ===============================
+// إدارة الطلبات من Supabase
+// ===============================
+
+async function loadOrders(){
+ if(loadingOrders) return;
+ loadingOrders=true;
+
+ $("ordersTable").innerHTML='<tr><td colspan="6" class="empty">جارٍ تحميل الطلبات...</td></tr>';
+
+ try{
+  const {data,error}=await db.from("orders")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  orders=data||[];
+  renderOrders();
+  updateOrderStats();
+
+ }catch(error){
+  $("ordersTable").innerHTML=
+   '<tr><td colspan="6" class="empty">تعذر تحميل الطلبات: '+safe(error.message)+'</td></tr>';
+  toast("خطأ في تحميل الطلبات: "+error.message,true);
+ }finally{
+  loadingOrders=false;
+ }
+}
+
+function updateOrderStats(){
+ $("ordersTotal").textContent=orders.length;
+ $("ordersPending").textContent=orders.filter(o=>o.status==="pending").length;
+ $("ordersPreparing").textContent=orders.filter(o=>o.status==="preparing").length;
+ $("ordersDelivered").textContent=orders.filter(o=>o.status==="delivered").length;
+}
+
+function renderOrders(){
+ const query=$("searchOrders").value.trim().toLowerCase();
+ const filter=$("filterOrders").value;
+
+ const filtered=orders.filter(order=>{
+  const matchesFilter=filter==="all"||order.status===filter;
+  const matchesSearch=
+   String(order.id).includes(query)||
+   (order.customer_name||"").toLowerCase().includes(query)||
+   (order.customer_phone||"").toLowerCase().includes(query);
+
+  return matchesFilter&&matchesSearch;
+ });
+
+ if(!filtered.length){
+  $("ordersTable").innerHTML='<tr><td colspan="6" class="empty">لا توجد طلبات مطابقة.</td></tr>';
+  return;
+ }
+
+ $("ordersTable").innerHTML=filtered.map(order=>{
+  const date=order.created_at
+   ?new Date(order.created_at).toLocaleString("ar-DZ")
+   :"—";
+
+  let actionButtons="";
+
+  if(order.status==="pending"){
+   actionButtons=`
+    <button class="btn btn-success btn-small" data-order-status="accepted" data-id="${safe(order.id)}">قبول</button>
+    <button class="btn btn-danger btn-small" data-order-status="rejected" data-id="${safe(order.id)}">رفض</button>
+   `;
+  }else if(order.status==="accepted"){
+   actionButtons=`
+    <button class="btn btn-gold btn-small" data-order-status="preparing" data-id="${safe(order.id)}">بدء التحضير</button>
+   `;
+  }else if(order.status==="preparing"){
+   actionButtons=`
+    <button class="btn btn-success btn-small" data-order-status="ready" data-id="${safe(order.id)}">الطلب جاهز</button>
+   `;
+  }else if(order.status==="ready"){
+   actionButtons=`
+    <button class="btn btn-success btn-small" data-order-status="delivered" data-id="${safe(order.id)}">تم التسليم</button>
+   `;
+  }
+
+  return `
+   <tr>
+    <td>#${safe(order.id)}</td>
+    <td>
+     <strong>${safe(order.customer_name)}</strong>
+     <div class="dish-category">${safe(order.customer_phone)}</div>
+    </td>
+    <td>${safe(date)}</td>
+    <td>${money(order.total)}</td>
+    <td>${statusBadge(order.status)}</td>
+    <td>
+     <div class="actions">
+      <button class="btn btn-dark btn-small" data-order-details="${safe(order.id)}">التفاصيل</button>
+      ${actionButtons}
+     </div>
+    </td>
+   </tr>
+  `;
+ }).join("");
+}
+
+// تغيير حالة الطلب
+async function updateOrderStatus(id,newStatus){
+ const order=orders.find(o=>String(o.id)===String(id));
+ if(!order) return;
+
+ const allowed={
+  pending:["accepted","rejected"],
+  accepted:["preparing"],
+  preparing:["ready"],
+  ready:["delivered"],
+  rejected:[],
+  delivered:[]
+ };
+
+ if(!allowed[order.status]?.includes(newStatus)){
+  toast("لا يمكن تغيير الطلب إلى هذه الحالة.",true);
+  return;
+ }
+
+ const button=document.querySelector(`[data-order-status="${newStatus}"][data-id="${CSS.escape(String(id))}"]`);
+ if(button){
+  button.disabled=true;
+  button.textContent="جارٍ التحديث...";
+ }
+
+ try{
+  const {error}=await db.from("orders")
+   .update({status:newStatus})
+   .eq("id",id);
+
+  if(error) throw error;
+
+  toast("تم تحديث حالة الطلب إلى: "+statusNames[newStatus]);
+  await loadOrders();
+
+ }catch(error){
+  toast("تعذر تحديث الطلب: "+error.message,true);
+  if(button) button.disabled=false;
+ }
+}
+
+// عرض تفاصيل الطلب
+function viewOrderDetails(id){
+ const order=orders.find(o=>String(o.id)===String(id));
+ if(!order) return;
+
+ const items=Array.isArray(order.items)?order.items:[];
+
+ const itemsHTML=items.length
+  ?items.map(item=>`
+    <div class="order-item">
+     <div>
+      <strong>${safe(item.name||"طبق")}</strong>
+      <div class="dish-category">${money(item.price)} × ${safe(item.quantity||1)}</div>
+     </div>
+     <strong>${money(Number(item.price||0)*Number(item.quantity||1))}</strong>
+    </div>
+   `).join("")
+  :'<p class="muted">لا توجد تفاصيل للأطباق في هذا الطلب.</p>';
+
+ const date=order.created_at
+  ?new Date(order.created_at).toLocaleString("ar-DZ")
+  :"—";
+
+ $("orderDetailsContent").innerHTML=`
+  <div class="order-info">
+   <div><small>رقم الطلب</small><strong>#${safe(order.id)}</strong></div>
+   <div><small>الحالة</small><strong>${statusBadge(order.status)}</strong></div>
+   <div><small>اسم الزبون</small><strong>${safe(order.customer_name)}</strong></div>
+   <div><small>رقم الهاتف</small><strong>${safe(order.customer_phone)}</strong></div>
+   <div><small>طريقة الاستلام</small><strong>${safe(order.delivery_type||"—")}</strong></div>
+   <div><small>تاريخ الطلب</small><strong>${safe(date)}</strong></div>
+   <div style="grid-column:1/-1"><small>العنوان</small><strong>${safe(order.customer_address||"غير محدد")}</strong></div>
+  </div>
+
+  <h3 style="color:var(--gold2);margin:20px 0 10px">الأطباق المطلوبة</h3>
+  <div class="order-items">${itemsHTML}</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)">
+   <strong>المجموع</strong>
+   <strong style="color:var(--gold2);font-size:20px">${money(order.total)}</strong>
+  </div>
+ `;
+
+ $("orderModal").classList.add("show");
+}
+
+function closeOrderModal(){
+ $("orderModal").classList.remove("show");
+}
+
+// ===============================
 // التنقل بين أقسام اللوحة
+// ===============================
+
 function showSection(section){
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
  document.querySelectorAll(".nav-btn[data-section]").forEach(b=>b.classList.remove("active"));
@@ -685,12 +967,22 @@ function showSection(section){
   stock:"إدارة المخزون",
   settings:"إعدادات المطعم"
  };
+
  $("pageTitle").textContent=titles[section]||"لوحة الإدارة";
+
+ if(section==="orders"){
+  loadOrders();
+ }
 }
 
+// ===============================
 // الأحداث
+// ===============================
+
 $("loginButton").addEventListener("click",login);
-$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("loginPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter") login();
+});
 $("logoutButton").addEventListener("click",logout);
 
 document.querySelectorAll("[data-section]").forEach(btn=>{
@@ -702,10 +994,12 @@ document.querySelectorAll("[data-goto]").forEach(btn=>{
 });
 
 $("addDishButton").addEventListener("click",()=>openDishModal());
+
 $("goAddDish").addEventListener("click",()=>{
  showSection("menu");
  openDishModal();
 });
+
 $("closeModal").addEventListener("click",closeDishModal);
 $("cancelDish").addEventListener("click",closeDishModal);
 $("dishForm").addEventListener("submit",saveDish);
@@ -737,6 +1031,36 @@ $("recentDishes").addEventListener("click",e=>{
  if(edit) editDish(edit.dataset.edit);
 });
 
+// أحداث الطلبات
+$("refreshOrders").addEventListener("click",loadOrders);
+$("searchOrders").addEventListener("input",renderOrders);
+$("filterOrders").addEventListener("change",renderOrders);
+
+$("ordersTable").addEventListener("click",e=>{
+ const details=e.target.closest("[data-order-details]");
+ const statusButton=e.target.closest("[data-order-status]");
+
+ if(details){
+  viewOrderDetails(details.dataset.orderDetails);
+  return;
+ }
+
+ if(statusButton){
+  updateOrderStatus(statusButton.dataset.id,statusButton.dataset.orderStatus);
+ }
+});
+
+$("closeOrderModal").addEventListener("click",closeOrderModal);
+
+// إغلاق النوافذ عند الضغط خارجها
+$("dishModal").addEventListener("click",e=>{
+ if(e.target===$("dishModal")) closeDishModal();
+});
+
+$("orderModal").addEventListener("click",e=>{
+ if(e.target===$("orderModal")) closeOrderModal();
+});
+
 // استعادة الجلسة إذا كان المدير قد سجل دخوله سابقاً
 (async function restoreSession(){
  const {data}=await db.auth.getSession();
@@ -745,8 +1069,10 @@ $("recentDishes").addEventListener("click",e=>{
  try{
   await verifyAdmin(data.session.user);
   currentUser=data.session.user;
+
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
+
   await loadDishes();
  }catch(error){
   await db.auth.signOut();

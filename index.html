@@ -300,6 +300,29 @@ function sendOrder(){
  window.open("https://wa.me/213676864512?text="+encodeURIComponent(message),"_blank");
 }
 renderCategories();renderMenu();updateCart();
+</script><script>
+document.addEventListener("DOMContentLoaded", function () {
+  const elements = document.querySelectorAll(
+    "section:not(.hero), .features, .feature, .food-card, .story-image, .story-text, .gallery-grid img"
+  );
+
+  elements.forEach(element => element.classList.add("reveal"));
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    elements.forEach(element => observer.observe(element));
+  } else {
+    elements.forEach(element => element.classList.add("visible"));
+  }
+});
 </script>
 </body>
 </html>

@@ -215,9 +215,42 @@ tr:last-child td{border-bottom:0}
     <div class="stat"><div class="stat-label">غير متوفر</div><div class="stat-value" id="statUnavailable">—</div><div class="stat-icon">◷</div></div>
     <div class="stat"><div class="stat-label">الأقسام المختلفة</div><div class="stat-value" id="statCategories">—</div><div class="stat-icon">▦</div></div>
    </div>
-   <div class="notice">
-    إحصائيات الأطباق تُقرأ مباشرة من قاعدة البيانات. يمكنك متابعة الطلبات الحقيقية من قسم الطلبات.
-   </div>
+  <div class="panel">
+  <div class="panel-title">
+    <h3>المبيعات والأداء</h3>
+    <span class="muted">الحساب حسب الطلبات المسلّمة فقط</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">مبيعات اليوم</div>
+      <div class="stat-value" id="salesToday">—</div>
+      <div class="stat-icon">💰</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">طلبات اليوم</div>
+      <div class="stat-value" id="countToday">—</div>
+      <div class="stat-icon">🧾</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">مبيعات هذا الشهر</div>
+      <div class="stat-value" id="salesMonth">—</div>
+      <div class="stat-icon">📈</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">طلبات هذا الشهر</div>
+      <div class="stat-value" id="countMonth">—</div>
+      <div class="stat-icon">📅</div>
+    </div>
+  </div>
+
+  <p class="muted">
+    عدد الطلبات يشمل جميع الحالات، أما المبيعات فتحسب الطلبات التي تم تسليمها فقط.
+  </p>
+</div>
    <div class="panel">
     <div class="panel-title">
      <h3>أحدث الأطباق المضافة</h3>

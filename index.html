@@ -253,6 +253,29 @@ nav a{transition:color .25s ease}
   .gallery-grid img:hover{transform:none}
 }
 
+
+/* لوحة إدارة المطعم */
+.admin-launch{background:transparent;border:1px solid #d8ad6260;color:var(--gold);padding:8px 14px;border-radius:4px;font:inherit;cursor:pointer}
+.admin-overlay{position:fixed;inset:0;z-index:80;background:#080706f2;display:none;overflow:auto;padding:22px}
+.admin-overlay.show{display:block}
+.admin-wrap{max-width:1000px;margin:25px auto;background:#1b1813;border:1px solid #d8ad6260;padding:24px;border-radius:8px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.admin-top h2{color:var(--gold)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.admin-box{background:#100e0b;border:1px solid #ffffff18;padding:18px;border-radius:6px}
+.admin-box h3{margin-bottom:12px;color:var(--gold)}
+.admin-box label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.admin-box .field{margin:5px 0}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.admin-list-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff18}
+.admin-list-item img{width:65px;height:55px;object-fit:cover;border-radius:4px}
+.admin-list-item .meta{flex:1;min-width:0;font-size:13px}
+.admin-list-item .meta small{display:block;color:var(--muted)}
+.admin-list-item button{border:1px solid #d8ad6260;background:#211b13;color:var(--gold);padding:6px 9px;border-radius:4px;cursor:pointer}
+.admin-status{font-size:13px;color:var(--gold);margin:10px 0;min-height:22px}
+.admin-hidden{display:none!important}
+@media(max-width:700px){.admin-grid{grid-template-columns:1fr}.admin-overlay{padding:8px}.admin-wrap{padding:14px;margin:8px auto}.admin-list-item{flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -327,7 +350,7 @@ nav a{transition:color .25s ease}
 </section>
 </main>
 
-<footer><div class="logo">جَرْجَرَة</div><div>© 2026 مطعم جرجرة - بشار. جميع الحقوق محفوظة.</div><div>مذاق لا يُقاوم ✦</div></footer>
+<footer><div class="logo">جَرْجَرَة</div><div>© 2026 مطعم جرجرة - بشار. جميع الحقوق محفوظة.</div><div>مذاق لا يُقاوم ✦</div><button class="admin-launch" onclick="openAdmin()">إدارة المطعم</button></footer>
 
 <button class="cart-fab" onclick="openCart()">🛒 سلة الطلبات <span class="cart-count" id="cartCount">0</span></button>
 
@@ -341,6 +364,38 @@ nav a{transition:color .25s ease}
   <input class="field" id="customerAddress" placeholder="عنوان التوصيل (إن وجد)">
   <select class="field" id="deliveryType"><option value="توصيل إلى المنزل">توصيل إلى المنزل</option><option value="استلام من المطعم">استلام من المطعم</option></select>
   <button class="btn" onclick="sendOrder()">إرسال الطلب عبر واتساب</button>
+ </div>
+</div>
+
+
+<div class="admin-overlay" id="adminOverlay">
+ <div class="admin-wrap">
+  <div class="admin-top"><h2>✦ لوحة إدارة مطعم جرجرة</h2><button class="close" onclick="closeAdmin()" aria-label="إغلاق">×</button></div>
+  <div id="adminLogin" class="admin-box" style="max-width:430px;margin:auto">
+   <h3>تسجيل دخول المدير</h3>
+   <label>البريد الإلكتروني</label><input class="field" id="adminEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+   <label>كلمة المرور</label><input class="field" id="adminPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+   <button class="btn" style="width:100%;margin-top:10px" onclick="adminLogin()">دخول</button>
+   <div class="admin-status" id="loginStatus"></div>
+  </div>
+  <div id="adminDashboard" class="admin-hidden">
+   <div class="admin-status" id="adminStatus">متصل بقاعدة البيانات.</div>
+   <div class="admin-grid">
+    <div class="admin-box">
+     <h3 id="dishFormTitle">إضافة طبق جديد</h3>
+     <input type="hidden" id="editDishId">
+     <label>اسم الطبق</label><input class="field" id="dishName" placeholder="مثال: طبق مشويات">
+     <label>الوصف</label><textarea class="field" id="dishDesc" rows="3" placeholder="وصف مختصر للطبق"></textarea>
+     <label>السعر بالدينار الجزائري</label><input class="field" id="dishPrice" type="number" min="0" step="50" placeholder="السعر">
+     <label>القسم</label><input class="field" id="dishCategory" placeholder="مثال: مشويات">
+     <label>صورة الطبق</label><input class="field" id="dishImage" type="file" accept="image/*">
+     <label><input type="checkbox" id="dishAvailable" checked> متوفر للطلب</label>
+     <div class="admin-actions"><button class="btn" onclick="saveDish()">حفظ الطبق</button><button class="admin-launch" onclick="resetDishForm()">إلغاء التعديل</button></div>
+    </div>
+    <div class="admin-box"><h3>الأطباق الحالية</h3><div id="adminDishList">جارٍ تحميل القائمة...</div></div>
+   </div>
+   <div class="admin-actions"><button class="admin-launch" onclick="adminLogout()">تسجيل الخروج</button></div>
+  </div>
  </div>
 </div>
 
@@ -361,21 +416,22 @@ function renderCategories(){
  document.getElementById("categories").innerHTML=categories.map(c=>`<button class="cat ${activeCategory===c?'active':''}" onclick="setCategory('${c}')">${c}</button>`).join("");
 }
 function renderMenu(){
- const items=activeCategory==="الكل"?dishes:dishes.filter(d=>d.cat===activeCategory);
- document.getElementById("menuGrid").innerHTML=items.map(d=>`
+ const available=dishes.filter(d=>d.is_available!==false);
+ const items=activeCategory==="الكل"?available:available.filter(d=>d.cat===activeCategory);
+ document.getElementById("menuGrid").innerHTML=items.length?items.map(d=>`
  <article class="food-card">
   <div class="food-image"><img src="${d.img}" alt="${d.name}" loading="lazy"><span class="tag">اختيار مميز</span></div>
-  <div class="food-info"><h3>${d.name}</h3><p>${d.desc}</p>
-  <div class="food-bottom"><span class="price">${d.price.toLocaleString("en-US")} دج</span><button class="add" onclick="addToCart(${d.id})">+ أضف للسلة</button></div></div>
- </article>`).join("");
+  <div class="food-info"><h3>${d.name}</h3><p>${d.desc||"طبق شهي من مطعم جرجرة."}</p>
+  <div class="food-bottom"><span class="price">${Number(d.price).toLocaleString("en-US")} دج</span><button class="add" onclick="addToCart('${String(d.id).replace(/'/g,"\\'")}')">+ أضف للسلة</button></div></div>
+ </article>`).join(""):'<div class="empty">لا توجد أطباق متاحة في هذا القسم حالياً.</div>';
 }
 function setCategory(c){activeCategory=c;renderCategories();renderMenu()}
-function addToCart(id){const d=dishes.find(x=>x.id===id);const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({...d,qty:1});updateCart()}
-function changeQty(id,delta){const item=cart.find(x=>x.id===id);if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==id);updateCart()}
+function addToCart(id){const d=dishes.find(x=>String(x.id)===String(id));if(!d)return;const item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({...d,qty:1});updateCart()}
+function changeQty(id,delta){const item=cart.find(x=>String(x.id)===String(id));if(!item)return;item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>String(x.id)!==String(id));updateCart()}
 function updateCart(){
  document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);
  document.getElementById("cartTotal").textContent=cart.reduce((s,x)=>s+x.price*x.qty,0).toLocaleString("en-US")+" دج";
- document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><div class="cart-item-main"><img class="cart-item-image" src="${x.img}" alt="${x.name}" loading="lazy"><div class="cart-item-details"><strong>${x.name}</strong><small>${x.price.toLocaleString("en-US")} دج</small></div></div><div class="cart-item-controls"><button aria-label="تقليل الكمية" onclick="changeQty(${x.id},-1)">−</button><span>${x.qty}</span><button aria-label="زيادة الكمية" onclick="changeQty(${x.id},1)">+</button></div></div>`).join(""):'<div class="empty">سلتك فارغة حالياً</div>';
+ document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>`<div class="cart-item"><div class="cart-item-main"><img class="cart-item-image" src="${x.img}" alt="${x.name}" loading="lazy"><div class="cart-item-details"><strong>${x.name}</strong><small>${x.price.toLocaleString("en-US")} دج</small></div></div><div class="cart-item-controls"><button aria-label="تقليل الكمية" onclick='changeQty(${JSON.stringify(String(x.id))},-1)'>−</button><span>${x.qty}</span><button aria-label="زيادة الكمية" onclick='changeQty(${JSON.stringify(String(x.id))},1)'>+</button></div></div>`).join(""):'<div class="empty">سلتك فارغة حالياً</div>';
 }
 function openCart(){document.getElementById("cartOverlay").classList.add("show")}
 function closeCart(){document.getElementById("cartOverlay").classList.remove("show")}
@@ -392,7 +448,92 @@ function sendOrder(){
  window.open("https://wa.me/213676864512?text="+encodeURIComponent(message),"_blank");
 }
 renderCategories();renderMenu();updateCart();
-</script><script>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// المفتاح التالي مفتاح نشر عام فقط، وتُحمى العمليات بسياسات RLS في Supabase.
+const SUPABASE_URL = "https://tyrokjwhfbueidlrlcdr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_l7Z5vXYISJRxQ7fOonofGA_rZ0kroRh";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let adminSession = null;
+function adminMessage(message, target="adminStatus"){const el=document.getElementById(target);if(el)el.textContent=message;}
+function openAdmin(){document.getElementById("adminOverlay").classList.add("show");}
+function closeAdmin(){document.getElementById("adminOverlay").classList.remove("show");}
+async function loadMenuFromDatabase(){
+ try{
+  const {data,error}=await db.from("menu_items").select("id,name,description,price,category,image_url,is_available").order("created_at",{ascending:true});
+  if(error)throw error;
+  if(data && data.length){
+   dishes.splice(0,dishes.length,...data.map(row=>({id:row.id,name:row.name,desc:row.description||"",price:Number(row.price)||0,cat:row.category||"أخرى",img:row.image_url||"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80",is_available:row.is_available!==false})));
+   const cats=["الكل",...new Set(dishes.map(d=>d.cat))];categories.splice(0,categories.length,...cats);
+   if(!categories.includes(activeCategory))activeCategory="الكل";
+   renderCategories();renderMenu();updateCart();
+  }
+ }catch(error){console.warn("Supabase menu load:",error.message);}
+}
+async function adminLogin(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
+ adminMessage("جارٍ تسجيل الدخول...","loginStatus");
+ if(!email||!password){adminMessage("أدخل البريد الإلكتروني وكلمة المرور.","loginStatus");return;}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){adminMessage("تعذر تسجيل الدخول: "+error.message,"loginStatus");return;}
+ const {data:admin,error:adminError}=await db.from("admins").select("user_id").eq("user_id",data.user.id).maybeSingle();
+ if(adminError||!admin){await db.auth.signOut();adminMessage("هذا الحساب ليس مضافاً كمدير للمطعم.","loginStatus");return;}
+ adminSession=data.session;
+ document.getElementById("adminLogin").classList.add("admin-hidden");
+ document.getElementById("adminDashboard").classList.remove("admin-hidden");
+ adminMessage("تم تسجيل الدخول بنجاح.");
+ await refreshAdminDishes();
+}
+async function adminLogout(){await db.auth.signOut();adminSession=null;document.getElementById("adminDashboard").classList.add("admin-hidden");document.getElementById("adminLogin").classList.remove("admin-hidden");document.getElementById("adminPassword").value="";adminMessage("تم تسجيل الخروج.","loginStatus");}
+async function refreshAdminDishes(){
+ const box=document.getElementById("adminDishList");box.textContent="جارٍ تحميل القائمة...";
+ const {data,error}=await db.from("menu_items").select("id,name,price,category,image_url,is_available").order("created_at",{ascending:false});
+ if(error){box.textContent="تعذر تحميل الأطباق: "+error.message;return;}
+ if(!data.length){box.textContent="لا توجد أطباق محفوظة في قاعدة البيانات بعد. أضف أول طبق من النموذج.";return;}
+ box.innerHTML=data.map(d=>`<div class="admin-list-item"><img src="${d.image_url||"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=150&q=70"}" alt=""><div class="meta"><strong>${escapeAdminText(d.name)}</strong><small>${Number(d.price).toLocaleString("en-US")} دج • ${escapeAdminText(d.category||"")} • ${d.is_available?"متوفر":"غير متوفر"}</small></div><button onclick="editDish('${d.id}')">تعديل</button><button onclick="deleteDish('${d.id}')">حذف</button></div>`).join("");
+}
+function escapeAdminText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));}
+async function saveDish(){
+ const id=document.getElementById("editDishId").value;
+ const name=document.getElementById("dishName").value.trim();
+ const description=document.getElementById("dishDesc").value.trim();
+ const price=Number(document.getElementById("dishPrice").value);
+ const category=document.getElementById("dishCategory").value.trim();
+ const file=document.getElementById("dishImage").files[0];
+ const is_available=document.getElementById("dishAvailable").checked;
+ if(!name||!category||!Number.isFinite(price)||price<0){adminMessage("أدخل اسم الطبق والقسم والسعر بشكل صحيح.");return;}
+ adminMessage("جارٍ حفظ الطبق...");
+ let image_url=null;
+ if(file){
+  if(!file.type.startsWith("image/")){adminMessage("الملف المختار ليس صورة.");return;}
+  if(file.size>5*1024*1024){adminMessage("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");return;}
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+  const path=`menu/${Date.now()}-${safeName}`;
+  const {error:uploadError}=await db.storage.from("djurdjura-food").upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){adminMessage("فشل رفع الصورة: "+uploadError.message);return;}
+  image_url=db.storage.from("djurdjura-food").getPublicUrl(path).data.publicUrl;
+ }
+ const payload={name,description,price,category,is_available};
+ if(image_url)payload.image_url=image_url;
+ let result;
+ if(id)result=await db.from("menu_items").update(payload).eq("id",id);
+ else {if(!image_url){adminMessage("اختر صورة للطبق قبل إضافته.");return;}result=await db.from("menu_items").insert(payload);}
+ if(result.error){adminMessage("تعذر حفظ الطبق: "+result.error.message);return;}
+ adminMessage("تم حفظ الطبق بنجاح.");resetDishForm();await refreshAdminDishes();await loadMenuFromDatabase();
+}
+async function editDish(id){
+ const {data,error}=await db.from("menu_items").select("id,name,description,price,category,is_available").eq("id",id).single();
+ if(error){adminMessage("تعذر فتح الطبق: "+error.message);return;}
+ document.getElementById("editDishId").value=data.id;document.getElementById("dishName").value=data.name;document.getElementById("dishDesc").value=data.description||"";document.getElementById("dishPrice").value=data.price;document.getElementById("dishCategory").value=data.category||"";document.getElementById("dishAvailable").checked=data.is_available!==false;document.getElementById("dishImage").value="";document.getElementById("dishFormTitle").textContent="تعديل الطبق (الصورة اختيارية)";document.querySelector(".admin-wrap").scrollIntoView({behavior:"smooth"});
+}
+function resetDishForm(){["editDishId","dishName","dishDesc","dishPrice","dishCategory","dishImage"].forEach(id=>document.getElementById(id).value="");document.getElementById("dishAvailable").checked=true;document.getElementById("dishFormTitle").textContent="إضافة طبق جديد";}
+async function deleteDish(id){if(!confirm("هل تريد حذف هذا الطبق نهائياً؟"))return;const {error}=await db.from("menu_items").delete().eq("id",id);if(error){adminMessage("تعذر حذف الطبق: "+error.message);return;}adminMessage("تم حذف الطبق.");await refreshAdminDishes();await loadMenuFromDatabase();}
+loadMenuFromDatabase();
+</script>
+
+<script>
 document.addEventListener("DOMContentLoaded", function () {
   const elements = document.querySelectorAll(
     "section:not(.hero), .features, .feature, .food-card, .story-image, .story-text, .gallery-grid img"

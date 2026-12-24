@@ -191,6 +191,60 @@ footer{padding:30px 8%;display:flex;justify-content:space-between;gap:15px;flex-
     transition: none;
   }
 }@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* تحسينات موحدة للحركة والتفاعل */
+nav a{transition:color .25s ease}
+.logo{display:inline-block}
+.logo span{transition:filter .3s ease}
+.feature{
+  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;
+  border-radius:6px;
+}
+.feature:hover{
+  transform:translateY(-6px);
+  border-color:#d8ad6270;
+  box-shadow:0 12px 30px #0005,0 0 18px #d8ad6218;
+}
+.cat{transition:background .25s ease,color .25s ease,transform .25s ease}
+.cat:hover{transform:translateY(-2px)}
+.food-card{
+  border-radius:7px;
+  box-shadow:0 8px 24px #0002;
+}
+.food-card:hover{
+  box-shadow:0 18px 38px #0007,0 0 22px #d8ad6220;
+}
+.food-image:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(135deg,#d8ad6220,transparent 48%,#0002);
+  opacity:.45;
+  transition:opacity .5s ease;
+}
+.food-card:hover .food-image:after{opacity:1}
+.food-image img{will-change:transform}
+.add{transition:background .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease}
+.add:hover{transform:translateY(-2px);box-shadow:0 0 16px #d8ad6250}
+.gallery-grid{overflow:hidden}
+.gallery-grid img{will-change:transform}
+.gallery-grid img:hover{filter:brightness(1.15);transform:scale(1.045)}
+.story-image{overflow:visible}
+.story-image img{transition:transform .7s ease,filter .7s ease}
+.story-image:hover img{transform:scale(1.025);filter:saturate(1.08)}
+.btn:focus-visible,.add:focus-visible,.cat:focus-visible,a:focus-visible,button:focus-visible{
+  outline:2px solid var(--cream);
+  outline-offset:4px;
+}
+.cart-fab{transition:transform .25s ease,box-shadow .25s ease}
+.cart-fab:hover{transform:translateY(-4px);box-shadow:0 9px 30px #0009,0 0 18px #d8ad6245}
+@media(max-width:560px){
+  .logo small{font-size:8px;letter-spacing:3px}
+  .food-card:hover{transform:translateY(-3px)}
+  .gallery-grid img:hover{transform:none}
+}
+
 </style>
 </head>
 <body>

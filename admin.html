@@ -522,6 +522,7 @@ async function login(){
   $("app").classList.remove("hidden");
 
   await loadDishes();
+  await loadOrders();
   toast("مرحباً بك في لوحة إدارة جرجرة.");
  }catch(error){
   await db.auth.signOut();
@@ -820,8 +821,40 @@ function updateOrderStats(){
  $("ordersPending").textContent=orders.filter(o=>o.status==="pending").length;
  $("ordersPreparing").textContent=orders.filter(o=>o.status==="preparing").length;
  $("ordersDelivered").textContent=orders.filter(o=>o.status==="delivered").length;
-}
 
+ const now=new Date();
+
+ const sameDay=o=>{
+  if(!o.created_at) return false;
+  const d=new Date(o.created_at);
+  return d.getFullYear()===now.getFullYear() &&
+   d.getMonth()===now.getMonth() &&
+   d.getDate()===now.getDate();
+ };
+
+ const sameMonth=o=>{
+  if(!o.created_at) return false;
+  const d=new Date(o.created_at);
+  return d.getFullYear()===now.getFullYear() &&
+   d.getMonth()===now.getMonth();
+ };
+
+ const todayOrders=orders.filter(sameDay);
+ const monthOrders=orders.filter(sameMonth);
+
+ const todaySales=todayOrders
+  .filter(o=>o.status==="delivered")
+  .reduce((sum,o)=>sum+Number(o.total||0),0);
+
+ const monthSales=monthOrders
+  .filter(o=>o.status==="delivered")
+  .reduce((sum,o)=>sum+Number(o.total||0),0);
+
+ $("salesToday").textContent=money(todaySales);
+ $("countToday").textContent=todayOrders.length;
+ $("salesMonth").textContent=money(monthSales);
+ $("countMonth").textContent=monthOrders.length;
+}
 function renderOrders(){
  const query=$("searchOrders").value.trim().toLowerCase();
  const filter=$("filterOrders").value;
@@ -1107,6 +1140,7 @@ $("orderModal").addEventListener("click",e=>{
   $("app").classList.remove("hidden");
 
   await loadDishes();
+  await loadOrders();
  }catch(error){
   await db.auth.signOut();
   $("loginMessage").textContent=error.message;

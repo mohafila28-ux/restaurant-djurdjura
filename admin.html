@@ -143,7 +143,8 @@ tr:last-child td{border-bottom:0}
  .login-card{padding:25px}
  .order-info{grid-template-columns:1fr}
 }
-</style>
+</style
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -252,6 +253,15 @@ tr:last-child td{border-bottom:0}
   </p>
 </div>
    <div class="panel">
+  <div class="panel-title">
+    <h3>تحليل المبيعات – آخر 7 أيام</h3>
+    <span class="muted">الطلبات المسلّمة فقط</span>
+  </div>
+  <div style="width:100%;height:280px;position:relative;">
+    <canvas id="salesChart" style="width:100%;height:100%;"></canvas>
+  </div>
+</div>
+   <div class="panel">
     <div class="panel-title">
      <h3>أحدث الأطباق المضافة</h3>
      <button class="btn btn-dark btn-small" data-goto="menu">عرض القائمة كاملة</button>
@@ -271,6 +281,16 @@ tr:last-child td{border-bottom:0}
     <div><h2>إدارة قائمة الطعام</h2><p>إضافة وتعديل الأطباق والتحكم في توفرها</p></div>
     <button class="btn btn-gold" id="addDishButton">＋ طبق جديد</button>
    </div>
+   <div class="panel">
+  <div class="panel-title">
+    <h3>تحليل المبيعات – آخر 7 أيام</h3>
+    <span class="muted">الطلبات المسلّمة فقط</span>
+  </div>
+
+  <div style="width:100%;height:280px;position:relative;">
+    <canvas id="salesChart" style="width:100%;height:100%;"></canvas>
+  </div>
+</div>
    <div class="panel">
     <div class="toolbar">
      <input class="search-input" id="searchDish" placeholder="ابحث عن طبق...">
@@ -321,20 +341,6 @@ tr:last-child td{border-bottom:0}
      <div class="stat-icon">✓</div>
     </div>
    </div>
-
-   <div class="panel">
-    <div class="toolbar">
-     <input class="search-input" id="searchOrders" placeholder="ابحث باسم الزبون أو رقم الهاتف أو رقم الطلب...">
-     <select id="filterOrders">
-      <option value="all">كل الطلبات</option>
-      <option value="pending">طلبات جديدة</option>
-      <option value="accepted">مقبولة</option>
-      <option value="preparing">قيد التحضير</option>
-      <option value="ready">جاهزة</option>
-      <option value="delivered">تم التسليم</option>
-      <option value="rejected">مرفوضة</option>
-     </select>
-    </div>
 
     <div class="table-wrap">
      <table>
@@ -816,6 +822,8 @@ async function loadOrders(){
  }
 }
 
+let salesChartInstance = null;
+
 function updateOrderStats(){
  $("ordersTotal").textContent=orders.length;
  $("ordersPending").textContent=orders.filter(o=>o.status==="pending").length;
@@ -854,6 +862,69 @@ function updateOrderStats(){
  $("countToday").textContent=todayOrders.length;
  $("salesMonth").textContent=money(monthSales);
  $("countMonth").textContent=monthOrders.length;
+
+ const labels=[];
+ const values=[];
+
+ for(let i=6;i>=0;i--){
+  const day=new Date();
+  day.setHours(0,0,0,0);
+  day.setDate(day.getDate()-i);
+
+  labels.push(day.toLocaleDateString("ar-DZ",{
+   day:"numeric",
+   month:"short"
+  }));
+
+  const total=orders
+   .filter(o=>{
+    if(o.status!=="delivered"||!o.created_at) return false;
+    const d=new Date(o.created_at);
+    return d.getFullYear()===day.getFullYear() &&
+     d.getMonth()===day.getMonth() &&
+     d.getDate()===day.getDate();
+   })
+   .reduce((sum,o)=>sum+Number(o.total||0),0);
+
+  values.push(total);
+ }
+
+ const canvas=$("salesChart");
+
+ if(canvas && window.Chart){
+  if(salesChartInstance){
+   salesChartInstance.destroy();
+  }
+
+  salesChartInstance=new Chart(canvas.getContext("2d"),{
+   type:"line",
+   data:{
+    labels:labels,
+    datasets:[{
+     label:"المبيعات بالدينار",
+     data:values,
+     borderColor:"#d8ad62",
+     backgroundColor:"rgba(216,173,98,0.15)",
+     fill:true,
+     tension:0.35,
+     borderWidth:3,
+     pointRadius:4,
+     pointBackgroundColor:"#d8ad62"
+    }]
+   },
+   options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+     legend:{labels:{color:"#fff"}}
+    },
+    scales:{
+     x:{ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}},
+     y:{beginAtZero:true,ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}}
+    }
+   }
+  });
+ }
 }
 function renderOrders(){
  const query=$("searchOrders").value.trim().toLowerCase();

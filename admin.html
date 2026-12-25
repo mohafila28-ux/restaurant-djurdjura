@@ -5,7 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة إدارة مطعم جرجرة</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -65,7 +67,7 @@ button{cursor:pointer}
 .stat{background:linear-gradient(145deg,#171e1b,#101513);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
 .stat:after{content:"";position:absolute;width:75px;height:75px;border-radius:50%;background:#d6ad620c;left:-15px;top:-20px}
 .stat-label{font-size:12px;color:var(--muted)}
-.stat-value{font-size:30px;font-weight:900;color:var(--gold2);margin-top:8px}
+.stat-value{font-size:30px;font-weight:900;color:var(--gold2);margin-top:8px;overflow-wrap:anywhere}
 .stat-icon{font-size:20px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
 .panel-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
@@ -89,6 +91,8 @@ tr:last-child td{border-bottom:0}
 .status.ready{background:#19473e;color:#a4efda}
 .status.delivered{background:#173b2a;color:#8be0aa}
 .status.rejected{background:#3b2424;color:#f0a1a1}
+.status.low{background:#49391d;color:#f2d69b}
+.status.empty-stock{background:#3b2424;color:#ffaaaa}
 .actions{display:flex;gap:6px;flex-wrap:wrap}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .toolbar .search-input{flex:1;min-width:180px}
@@ -101,9 +105,9 @@ tr:last-child td{border-bottom:0}
 .image-preview img{width:100%;height:100%;object-fit:cover}
 .empty{text-align:center;color:var(--muted);padding:35px}
 .notice{padding:14px;border-radius:12px;background:#272316;border:1px solid #54462b;color:#e8d2a3;font-size:12px;line-height:1.9;margin-bottom:18px}
-.coming{padding:45px 20px;text-align:center;color:var(--muted)}
-.coming .big{font-size:42px;margin-bottom:10px}
-.coming h3{color:var(--gold2)}
+.stock-number{font-weight:900;color:var(--gold2);font-size:17px}
+.stock-alert{color:#f2d69b}
+.stock-danger{color:#ff9999}
 .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:center;justify-content:center;padding:15px}
 .modal-backdrop.show{display:flex}
 .modal{background:#121816;border:1px solid #4b4736;border-radius:20px;padding:23px;width:100%;max-width:650px;max-height:92vh;overflow:auto}
@@ -143,11 +147,11 @@ tr:last-child td{border-bottom:0}
  .login-card{padding:25px}
  .order-info{grid-template-columns:1fr}
 }
-</style
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.7/chart.umd.min.js"></script>
+</style>
+</head>
+
 <body>
 
-<!-- تسجيل الدخول -->
 <div class="login-screen" id="loginScreen">
  <div class="login-card">
   <div class="brand">
@@ -170,15 +174,11 @@ tr:last-child td{border-bottom:0}
  </div>
 </div>
 
-<!-- لوحة الإدارة -->
 <div class="layout hidden" id="app">
  <aside class="sidebar">
   <div class="brand">
    <div class="brand-mark">✦</div>
-   <div>
-    <h1>جَرْجَرَة</h1>
-    <p>ADMINISTRATION PANEL</p>
-   </div>
+   <div><h1>جَرْجَرَة</h1><p>ADMINISTRATION PANEL</p></div>
   </div>
   <div class="nav-title">القائمة الرئيسية</div>
   <nav class="nav-list">
@@ -208,62 +208,32 @@ tr:last-child td{border-bottom:0}
     <div><h2>نظرة عامة</h2><p>ملخص قائمة الطعام الحالية</p></div>
     <button class="btn btn-gold" id="goAddDish">＋ إضافة طبق</button>
    </div>
+
    <div class="stats">
     <div class="stat"><div class="stat-label">إجمالي الأطباق</div><div class="stat-value" id="statTotal">—</div><div class="stat-icon">🍽️</div></div>
     <div class="stat"><div class="stat-label">متوفر للطلب</div><div class="stat-value" id="statAvailable">—</div><div class="stat-icon">✓</div></div>
     <div class="stat"><div class="stat-label">غير متوفر</div><div class="stat-value" id="statUnavailable">—</div><div class="stat-icon">◷</div></div>
     <div class="stat"><div class="stat-label">الأقسام المختلفة</div><div class="stat-value" id="statCategories">—</div><div class="stat-icon">▦</div></div>
    </div>
-  <div class="panel">
-  <div class="panel-title">
-    <h3>المبيعات والأداء</h3>
-    <span class="muted">الحساب حسب الطلبات المسلّمة فقط</span>
-  </div>
 
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-label">مبيعات اليوم</div>
-      <div class="stat-value" id="salesToday">—</div>
-      <div class="stat-icon">💰</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-label">طلبات اليوم</div>
-      <div class="stat-value" id="countToday">—</div>
-      <div class="stat-icon">🧾</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-label">مبيعات هذا الشهر</div>
-      <div class="stat-value" id="salesMonth">—</div>
-      <div class="stat-icon">📈</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-label">طلبات هذا الشهر</div>
-      <div class="stat-value" id="countMonth">—</div>
-      <div class="stat-icon">📅</div>
-    </div>
-  </div>
-
-  <p class="muted">
-    عدد الطلبات يشمل جميع الحالات، أما المبيعات فتحسب الطلبات التي تم تسليمها فقط.
-  </p>
-</div>
    <div class="panel">
-  <div class="panel-title">
-    <h3>تحليل المبيعات – آخر 7 أيام</h3>
-    <span class="muted">الطلبات المسلّمة فقط</span>
-  </div>
-  <div style="width:100%;height:280px;position:relative;">
-    <canvas id="salesChart" style="width:100%;height:100%;"></canvas>
-  </div>
-</div>
-   <div class="panel">
-    <div class="panel-title">
-     <h3>أحدث الأطباق المضافة</h3>
-     <button class="btn btn-dark btn-small" data-goto="menu">عرض القائمة كاملة</button>
+    <div class="panel-title"><h3>المبيعات والأداء</h3><span class="muted">الطلبات المسلّمة فقط</span></div>
+    <div class="stats">
+     <div class="stat"><div class="stat-label">مبيعات اليوم</div><div class="stat-value" id="salesToday">—</div><div class="stat-icon">💰</div></div>
+     <div class="stat"><div class="stat-label">طلبات اليوم</div><div class="stat-value" id="countToday">—</div><div class="stat-icon">🧾</div></div>
+     <div class="stat"><div class="stat-label">مبيعات هذا الشهر</div><div class="stat-value" id="salesMonth">—</div><div class="stat-icon">📈</div></div>
+     <div class="stat"><div class="stat-label">طلبات هذا الشهر</div><div class="stat-value" id="countMonth">—</div><div class="stat-icon">📅</div></div>
     </div>
+    <p class="muted">عدد الطلبات يشمل جميع الحالات، أما المبيعات فتحسب الطلبات التي تم تسليمها فقط.</p>
+   </div>
+
+   <div class="panel">
+    <div class="panel-title"><h3>تحليل المبيعات – آخر 7 أيام</h3><span class="muted">الطلبات المسلّمة فقط</span></div>
+    <div style="width:100%;height:280px;position:relative"><canvas id="salesChart"></canvas></div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-title"><h3>أحدث الأطباق المضافة</h3><button class="btn btn-dark btn-small" data-goto="menu">عرض القائمة كاملة</button></div>
     <div class="table-wrap">
      <table>
       <thead><tr><th>الطبق</th><th>السعر</th><th>الحالة</th><th>الإجراء</th></tr></thead>
@@ -279,16 +249,6 @@ tr:last-child td{border-bottom:0}
     <div><h2>إدارة قائمة الطعام</h2><p>إضافة وتعديل الأطباق والتحكم في توفرها</p></div>
     <button class="btn btn-gold" id="addDishButton">＋ طبق جديد</button>
    </div>
-   <div class="panel">
-  <div class="panel-title">
-    <h3>تحليل المبيعات – آخر 7 أيام</h3>
-    <span class="muted">الطلبات المسلّمة فقط</span>
-  </div>
-
-  <div style="width:100%;height:280px;position:relative;">
-    <canvas id="salesChart" style="width:100%;height:100%;"></canvas>
-  </div>
-</div>
    <div class="panel">
     <div class="toolbar">
      <input class="search-input" id="searchDish" placeholder="ابحث عن طبق...">
@@ -307,54 +267,37 @@ tr:last-child td{border-bottom:0}
    </div>
   </section>
 
-  <!-- إدارة الطلبات الجديدة -->
+  <!-- الطلبات -->
   <section class="section" id="section-orders">
    <div class="section-heading">
-    <div>
-     <h2>إدارة طلبات الزبائن</h2>
-     <p>متابعة الطلبات وتأكيدها وإدارة مراحل تجهيزها</p>
-    </div>
+    <div><h2>إدارة طلبات الزبائن</h2><p>متابعة الطلبات وتأكيدها وإدارة مراحل تجهيزها</p></div>
     <button class="btn btn-gold" id="refreshOrders">↻ تحديث الطلبات</button>
    </div>
 
    <div class="stats">
-    <div class="stat">
-     <div class="stat-label">إجمالي الطلبات</div>
-     <div class="stat-value" id="ordersTotal">0</div>
-     <div class="stat-icon">▤</div>
-    </div>
-    <div class="stat">
-     <div class="stat-label">طلبات جديدة</div>
-     <div class="stat-value" id="ordersPending">0</div>
-     <div class="stat-icon">◷</div>
-    </div>
-    <div class="stat">
-     <div class="stat-label">قيد التحضير</div>
-     <div class="stat-value" id="ordersPreparing">0</div>
-     <div class="stat-icon">♨</div>
-    </div>
-    <div class="stat">
-     <div class="stat-label">طلبات مكتملة</div>
-     <div class="stat-value" id="ordersDelivered">0</div>
-     <div class="stat-icon">✓</div>
-    </div>
+    <div class="stat"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value" id="ordersTotal">0</div><div class="stat-icon">▤</div></div>
+    <div class="stat"><div class="stat-label">طلبات جديدة</div><div class="stat-value" id="ordersPending">0</div><div class="stat-icon">◷</div></div>
+    <div class="stat"><div class="stat-label">قيد التحضير</div><div class="stat-value" id="ordersPreparing">0</div><div class="stat-icon">♨</div></div>
+    <div class="stat"><div class="stat-label">طلبات مكتملة</div><div class="stat-value" id="ordersDelivered">0</div><div class="stat-icon">✓</div></div>
    </div>
 
+   <div class="panel">
+    <div class="toolbar">
+     <input class="search-input" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم الزبون أو الهاتف">
+     <select id="filterOrders">
+      <option value="all">كل الحالات</option>
+      <option value="pending">طلب جديد</option>
+      <option value="accepted">مقبول</option>
+      <option value="preparing">قيد التحضير</option>
+      <option value="ready">جاهز</option>
+      <option value="delivered">تم التسليم</option>
+      <option value="rejected">مرفوض</option>
+     </select>
+    </div>
     <div class="table-wrap">
      <table>
-      <thead>
-       <tr>
-        <th>رقم الطلب</th>
-        <th>الزبون</th>
-        <th>التاريخ</th>
-        <th>المجموع</th>
-        <th>الحالة</th>
-        <th>الإجراءات</th>
-       </tr>
-      </thead>
-      <tbody id="ordersTable">
-       <tr><td colspan="6" class="empty">افتح قسم الطلبات لتحميل البيانات.</td></tr>
-      </tbody>
+      <thead><tr><th>رقم الطلب</th><th>الزبون</th><th>التاريخ</th><th>المجموع</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+      <tbody id="ordersTable"><tr><td colspan="6" class="empty">افتح قسم الطلبات لتحميل البيانات.</td></tr></tbody>
      </table>
     </div>
    </div>
@@ -362,11 +305,50 @@ tr:last-child td{border-bottom:0}
 
   <!-- المخزون -->
   <section class="section" id="section-stock">
-   <div class="panel coming">
-    <div class="big">▣</div>
-    <h3>إدارة المخزون</h3>
-    <p>إدارة الكميات والتنبيه عند نفاد المنتجات تحتاج جدول مخزون مستقل.</p>
-    <p>هذا القسم غير مفعّل حالياً.</p>
+   <div class="section-heading">
+    <div><h2>إدارة المخزون</h2><p>متابعة الكميات وتعديلها ومراقبة الأطباق منخفضة المخزون</p></div>
+    <button class="btn btn-gold" id="refreshStock">↻ تحديث المخزون</button>
+   </div>
+
+   <div class="stats">
+    <div class="stat"><div class="stat-label">عدد الأطباق</div><div class="stat-value" id="stockTotal">0</div><div class="stat-icon">🍽️</div></div>
+    <div class="stat"><div class="stat-label">مخزون منخفض</div><div class="stat-value" id="stockLow">0</div><div class="stat-icon">⚠️</div></div>
+    <div class="stat"><div class="stat-label">أطباق نافدة</div><div class="stat-value" id="stockEmpty">0</div><div class="stat-icon">⛔</div></div>
+    <div class="stat"><div class="stat-label">إجمالي الكميات</div><div class="stat-value" id="stockUnits">0</div><div class="stat-icon">▣</div></div>
+   </div>
+
+   <div id="stockAlerts"></div>
+
+   <div class="panel">
+    <div class="panel-title">
+     <h3>كميات الأطباق</h3>
+     <span class="muted">يمكنك زيادة أو إنقاص المخزون وتعديل حد التنبيه</span>
+    </div>
+    <div class="toolbar">
+     <input class="search-input" id="searchStock" placeholder="ابحث عن طبق...">
+     <select id="filterStock">
+      <option value="all">كل الأطباق</option>
+      <option value="low">مخزون منخفض</option>
+      <option value="empty">نافد</option>
+      <option value="good">مخزون جيد</option>
+     </select>
+    </div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>الطبق</th><th>الكمية الحالية</th><th>حد التنبيه</th><th>الحالة</th><th>تعديل المخزون</th></tr></thead>
+      <tbody id="stockTable"><tr><td colspan="5" class="empty">جارٍ تحميل المخزون...</td></tr></tbody>
+     </table>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-title"><h3>سجل حركات المخزون</h3><span class="muted">آخر 50 حركة</span></div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>التاريخ</th><th>الطبق</th><th>نوع الحركة</th><th>الكمية</th><th>ملاحظة</th><th>رقم الطلب</th></tr></thead>
+      <tbody id="movementTable"><tr><td colspan="6" class="empty">جارٍ تحميل السجل...</td></tr></tbody>
+     </table>
+    </div>
    </div>
   </section>
 
@@ -383,41 +365,24 @@ tr:last-child td{border-bottom:0}
  </main>
 </div>
 
-<!-- نافذة إضافة وتعديل طبق -->
+<!-- نافذة الطبق -->
 <div class="modal-backdrop" id="dishModal">
  <div class="modal">
-  <div class="modal-head">
-   <h3 id="modalTitle">إضافة طبق جديد</h3>
-   <button class="close" id="closeModal">إغلاق ✕</button>
-  </div>
+  <div class="modal-head"><h3 id="modalTitle">إضافة طبق جديد</h3><button class="close" id="closeModal">إغلاق ✕</button></div>
   <form id="dishForm">
    <input type="hidden" id="dishId">
    <div class="form-grid">
-    <div class="field">
-     <label>اسم الطبق *</label>
-     <input id="dishName" required maxlength="100" placeholder="مثلاً: طبق مشاوي">
-    </div>
-    <div class="field">
-     <label>السعر بالدينار الجزائري *</label>
-     <input id="dishPrice" type="number" min="0" step="1" required placeholder="1500">
-    </div>
-    <div class="field wide">
-     <label>وصف الطبق</label>
-     <textarea id="dishDescription" rows="3" placeholder="اكتب وصفاً قصيراً للطبق"></textarea>
-    </div>
-    <div class="field wide">
-     <label>القسم *</label>
-     <input id="dishCategory" required placeholder="مثلاً: المشويات">
-    </div>
+    <div class="field"><label>اسم الطبق *</label><input id="dishName" required maxlength="100" placeholder="مثلاً: طبق مشاوي"></div>
+    <div class="field"><label>السعر بالدينار الجزائري *</label><input id="dishPrice" type="number" min="0" step="1" required placeholder="1500"></div>
+    <div class="field wide"><label>وصف الطبق</label><textarea id="dishDescription" rows="3" placeholder="اكتب وصفاً قصيراً للطبق"></textarea></div>
+    <div class="field wide"><label>القسم *</label><input id="dishCategory" required placeholder="مثلاً: المشويات"></div>
     <div class="field wide">
      <label>صورة الطبق</label>
      <input id="dishImage" type="file" accept="image/*">
      <div class="muted" style="margin:7px 0">صورة JPG أو PNG أو WebP، الحد الأقصى 5 ميغابايت.</div>
      <div class="image-preview" id="imagePreview">معاينة صورة الطبق</div>
     </div>
-    <div class="field wide">
-     <label class="check-line"><input id="dishAvailable" type="checkbox" checked> متوفر للطلب</label>
-    </div>
+    <div class="field wide"><label class="check-line"><input id="dishAvailable" type="checkbox" checked> متوفر للطلب</label></div>
    </div>
    <div style="display:flex;gap:10px;margin-top:15px">
     <button class="btn btn-gold" id="saveDishButton" type="submit">حفظ الطبق</button>
@@ -431,10 +396,7 @@ tr:last-child td{border-bottom:0}
 <!-- نافذة تفاصيل الطلب -->
 <div class="modal-backdrop" id="orderModal">
  <div class="modal">
-  <div class="modal-head">
-   <h3>تفاصيل الطلب</h3>
-   <button class="close" id="closeOrderModal">إغلاق ✕</button>
-  </div>
+  <div class="modal-head"><h3>تفاصيل الطلب</h3><button class="close" id="closeOrderModal">إغلاق ✕</button></div>
   <div id="orderDetailsContent"></div>
  </div>
 </div>
@@ -442,20 +404,21 @@ tr:last-child td{border-bottom:0}
 <div class="toast" id="toast"></div>
 
 <script>
-// إعدادات مشروع Supabase الحالي
-const SUPABASE_URL = "https://tyrokjwhfbueidlrlcdr.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_l7Z5vXYISJRxQ7fOonofGA_rZ0kroRh";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const SUPABASE_URL="https://tyrokjwhfbueidlrlcdr.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_l7Z5vXYISJRxQ7fOonofGA_rZ0kroRh";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const BUCKET="djurdjura-food";
 
-const BUCKET = "djurdjura-food";
+let dishes=[];
+let orders=[];
+let movements=[];
+let currentUser=null;
+let previewUrl=null;
+let loadingOrders=false;
+let loadingStock=false;
+let salesChartInstance=null;
 
-let dishes = [];
-let orders = [];
-let currentUser = null;
-let previewUrl = null;
-let loadingOrders = false;
-
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 function toast(message,error=false){
  const el=$("toast");
@@ -463,11 +426,11 @@ function toast(message,error=false){
  el.classList.toggle("error",error);
  el.classList.add("show");
  clearTimeout(el._timer);
- el._timer=setTimeout(()=>el.classList.remove("show"),3500);
+ el._timer=setTimeout(()=>el.classList.remove("show"),4000);
 }
 
 function safe(value){
- return String(value ?? "").replace(/[&<>"']/g,c=>({
+ return String(value??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
@@ -477,25 +440,33 @@ function money(value){
 }
 
 const statusNames={
- pending:"طلب جديد",
- accepted:"مقبول",
- rejected:"مرفوض",
- preparing:"قيد التحضير",
- ready:"جاهز للاستلام",
- delivered:"تم التسليم"
+ pending:"طلب جديد",accepted:"مقبول",rejected:"مرفوض",
+ preparing:"قيد التحضير",ready:"جاهز للاستلام",delivered:"تم التسليم"
 };
 
 function statusBadge(status){
  return `<span class="status ${safe(status)}">${safe(statusNames[status]||status)}</span>`;
 }
 
-// التحقق من أن المستخدم مدير مسجل في جدول admins
+function stockState(d){
+ const quantity=Number(d.stock_quantity||0);
+ const minimum=Number(d.stock_minimum||0);
+ if(quantity<=0) return "empty";
+ if(quantity<=minimum) return "low";
+ return "good";
+}
+
+function stockBadge(d){
+ const state=stockState(d);
+ if(state==="empty") return '<span class="status empty-stock">نافد</span>';
+ if(state==="low") return '<span class="status low">مخزون منخفض</span>';
+ return '<span class="status on">مخزون جيد</span>';
+}
+
+// التحقق من المدير
 async function verifyAdmin(user){
  const {data,error}=await db.from("admins")
-  .select("user_id")
-  .eq("user_id",user.id)
-  .maybeSingle();
-
+  .select("user_id").eq("user_id",user.id).maybeSingle();
  if(error) throw error;
  if(!data) throw new Error("هذا الحساب غير مسجل كمدير للمطعم.");
  return true;
@@ -506,7 +477,7 @@ async function login(){
  const password=$("loginPassword").value;
  const btn=$("loginButton");
 
- if(!email || !password){
+ if(!email||!password){
   $("loginMessage").textContent="أدخل البريد الإلكتروني وكلمة المرور.";
   return;
  }
@@ -518,15 +489,13 @@ async function login(){
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error) throw error;
-
   await verifyAdmin(data.user);
   currentUser=data.user;
-
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
-
   await loadDishes();
   await loadOrders();
+  await loadStock();
   toast("مرحباً بك في لوحة إدارة جرجرة.");
  }catch(error){
   await db.auth.signOut();
@@ -542,18 +511,19 @@ async function logout(){
  currentUser=null;
  dishes=[];
  orders=[];
+ movements=[];
  $("app").classList.add("hidden");
  $("loginScreen").classList.remove("hidden");
  $("loginPassword").value="";
  $("loginMessage").textContent="تم تسجيل الخروج.";
 }
 
-// تحميل قائمة الطعام
+// تحميل الأطباق
 async function loadDishes(){
  $("dishTable").innerHTML='<tr><td colspan="5" class="empty">جارٍ تحميل القائمة...</td></tr>';
 
  const {data,error}=await db.from("menu_items")
-  .select("id,name,description,price,category,image_url,is_available,created_at")
+  .select("id,name,description,price,category,image_url,is_available,created_at,stock_quantity,stock_minimum")
   .order("created_at",{ascending:false});
 
  if(error){
@@ -564,6 +534,7 @@ async function loadDishes(){
 
  dishes=data||[];
  renderAll();
+ if($("section-stock").classList.contains("active")) renderStock();
 }
 
 function renderAll(){
@@ -574,12 +545,10 @@ function renderAll(){
 
 function renderStats(){
  const available=dishes.filter(d=>d.is_available!==false).length;
- const unavailable=dishes.length-available;
  const categories=new Set(dishes.map(d=>d.category).filter(Boolean));
-
  $("statTotal").textContent=dishes.length;
  $("statAvailable").textContent=available;
- $("statUnavailable").textContent=unavailable;
+ $("statUnavailable").textContent=dishes.length-available;
  $("statCategories").textContent=categories.size;
 }
 
@@ -608,12 +577,12 @@ function renderDishTable(){
  const filter=$("filterDish").value;
 
  const filtered=dishes.filter(d=>{
-  const matches=(d.name||"").toLowerCase().includes(query) ||
+  const matches=(d.name||"").toLowerCase().includes(query)||
    (d.category||"").toLowerCase().includes(query);
-  const status=filter==="all" ||
-   (filter==="available" && d.is_available!==false) ||
-   (filter==="unavailable" && d.is_available===false);
-  return matches && status;
+  const status=filter==="all"||
+   (filter==="available"&&d.is_available!==false)||
+   (filter==="unavailable"&&d.is_available===false);
+  return matches&&status;
  });
 
  if(!filtered.length){
@@ -639,7 +608,7 @@ function renderDishTable(){
  `).join("");
 }
 
-// فتح نافذة الطبق
+// نافذة الطبق
 function openDishModal(dish=null){
  $("dishForm").reset();
  $("dishId").value="";
@@ -661,10 +630,7 @@ function openDishModal(dish=null){
   $("dishPrice").value=dish.price;
   $("dishCategory").value=dish.category||"";
   $("dishAvailable").checked=dish.is_available!==false;
-
-  if(dish.image_url){
-   $("imagePreview").innerHTML=`<img src="${safe(dish.image_url)}" alt="صورة الطبق">`;
-  }
+  if(dish.image_url) $("imagePreview").innerHTML=`<img src="${safe(dish.image_url)}" alt="صورة الطبق">`;
  }
 
  $("dishModal").classList.add("show");
@@ -672,15 +638,11 @@ function openDishModal(dish=null){
 
 function closeDishModal(){
  $("dishModal").classList.remove("show");
- if(previewUrl){
-  URL.revokeObjectURL(previewUrl);
-  previewUrl=null;
- }
+ if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
 }
 
 async function saveDish(event){
  event.preventDefault();
-
  const id=$("dishId").value;
  const name=$("dishName").value.trim();
  const description=$("dishDescription").value.trim();
@@ -689,17 +651,15 @@ async function saveDish(event){
  const file=$("dishImage").files[0];
  const is_available=$("dishAvailable").checked;
 
- if(!name || !category || !Number.isFinite(price) || price<0){
+ if(!name||!category||!Number.isFinite(price)||price<0){
   $("formMessage").textContent="تحقق من الاسم والقسم والسعر.";
   return;
  }
-
- if(file && !file.type.startsWith("image/")){
+ if(file&&!file.type.startsWith("image/")){
   $("formMessage").textContent="الملف المختار ليس صورة.";
   return;
  }
-
- if(file && file.size>5*1024*1024){
+ if(file&&file.size>5*1024*1024){
   $("formMessage").textContent="حجم الصورة أكبر من 5 ميغابايت.";
   return;
  }
@@ -711,16 +671,12 @@ async function saveDish(event){
 
  try{
   let image_url=null;
-
   if(file){
    const extension=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
    const path=`menu/${Date.now()}-${Math.random().toString(36).slice(2,9)}.${extension}`;
-
    const {error:uploadError}=await db.storage.from(BUCKET)
     .upload(path,file,{upsert:false,contentType:file.type});
-
    if(uploadError) throw new Error("فشل رفع الصورة: "+uploadError.message);
-
    image_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
@@ -728,19 +684,16 @@ async function saveDish(event){
   if(image_url) payload.image_url=image_url;
 
   let result;
-  if(id){
-   result=await db.from("menu_items").update(payload).eq("id",id);
-  }else{
+  if(id) result=await db.from("menu_items").update(payload).eq("id",id);
+  else{
    if(!image_url) throw new Error("اختر صورة للطبق قبل إضافته.");
    result=await db.from("menu_items").insert(payload);
   }
-
   if(result.error) throw result.error;
 
   closeDishModal();
   await loadDishes();
   toast(id?"تم تعديل الطبق بنجاح.":"تمت إضافة الطبق بنجاح.");
-
  }catch(error){
   $("formMessage").textContent="تعذر الحفظ: "+error.message;
  }finally{
@@ -751,76 +704,48 @@ async function saveDish(event){
 
 function editDish(id){
  const dish=dishes.find(d=>String(d.id)===String(id));
- if(!dish) return;
- openDishModal(dish);
+ if(dish) openDishModal(dish);
 }
 
 async function toggleDish(id){
  const dish=dishes.find(d=>String(d.id)===String(id));
  if(!dish) return;
-
  const newStatus=dish.is_available===false;
- const {error}=await db.from("menu_items")
-  .update({is_available:newStatus})
-  .eq("id",id);
-
- if(error){
-  toast("تعذر تغيير حالة الطبق: "+error.message,true);
-  return;
- }
-
+ const {error}=await db.from("menu_items").update({is_available:newStatus}).eq("id",id);
+ if(error){toast("تعذر تغيير حالة الطبق: "+error.message,true);return;}
  await loadDishes();
  toast(newStatus?"تم جعل الطبق متاحاً للطلب.":"تم إيقاف توفر الطبق.");
 }
 
 async function deleteDish(id){
  const dish=dishes.find(d=>String(d.id)===String(id));
- if(!dish) return;
-
- if(!confirm(`هل تريد حذف "${dish.name}" نهائياً؟`)) return;
-
+ if(!dish||!confirm(`هل تريد حذف "${dish.name}" نهائياً؟`)) return;
  const {error}=await db.from("menu_items").delete().eq("id",id);
-
- if(error){
-  toast("تعذر حذف الطبق: "+error.message,true);
-  return;
- }
-
+ if(error){toast("تعذر حذف الطبق: "+error.message,true);return;}
  await loadDishes();
  toast("تم حذف الطبق.");
 }
 
-// ===============================
-// إدارة الطلبات من Supabase
-// ===============================
-
+// الطلبات
 async function loadOrders(){
  if(loadingOrders) return;
  loadingOrders=true;
-
  $("ordersTable").innerHTML='<tr><td colspan="6" class="empty">جارٍ تحميل الطلبات...</td></tr>';
 
  try{
-  const {data,error}=await db.from("orders")
-   .select("*")
-   .order("created_at",{ascending:false});
-
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
   if(error) throw error;
-
   orders=data||[];
   renderOrders();
   updateOrderStats();
-
  }catch(error){
-  $("ordersTable").innerHTML=
-   '<tr><td colspan="6" class="empty">تعذر تحميل الطلبات: '+safe(error.message)+'</td></tr>';
+  $("ordersTable").innerHTML='<tr><td colspan="6" class="empty">تعذر تحميل الطلبات: '+safe(error.message)+'</td></tr>';
   toast("خطأ في تحميل الطلبات: "+error.message,true);
  }finally{
   loadingOrders=false;
  }
 }
 
-let salesChartInstance = null;
 function updateOrderStats(){
  $("ordersTotal").textContent=orders.length;
  $("ordersPending").textContent=orders.filter(o=>o.status==="pending").length;
@@ -828,120 +753,72 @@ function updateOrderStats(){
  $("ordersDelivered").textContent=orders.filter(o=>o.status==="delivered").length;
 
  const now=new Date();
-
  const sameDay=o=>{
   if(!o.created_at) return false;
   const d=new Date(o.created_at);
-  return d.getFullYear()===now.getFullYear() &&
-   d.getMonth()===now.getMonth() &&
-   d.getDate()===now.getDate();
+  return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
  };
-
  const sameMonth=o=>{
   if(!o.created_at) return false;
   const d=new Date(o.created_at);
-  return d.getFullYear()===now.getFullYear() &&
-   d.getMonth()===now.getMonth();
+  return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
  };
 
  const todayOrders=orders.filter(sameDay);
  const monthOrders=orders.filter(sameMonth);
-
- const todaySales=todayOrders
-  .filter(o=>o.status==="delivered")
-  .reduce((sum,o)=>sum+Number(o.total||0),0);
-
- const monthSales=monthOrders
-  .filter(o=>o.status==="delivered")
-  .reduce((sum,o)=>sum+Number(o.total||0),0);
+ const todaySales=todayOrders.filter(o=>o.status==="delivered").reduce((s,o)=>s+Number(o.total||0),0);
+ const monthSales=monthOrders.filter(o=>o.status==="delivered").reduce((s,o)=>s+Number(o.total||0),0);
 
  $("salesToday").textContent=money(todaySales);
  $("countToday").textContent=todayOrders.length;
  $("salesMonth").textContent=money(monthSales);
  $("countMonth").textContent=monthOrders.length;
 
- const labels=[];
- const values=[];
-
+ const labels=[],values=[];
  for(let i=6;i>=0;i--){
   const day=new Date();
   day.setHours(0,0,0,0);
   day.setDate(day.getDate()-i);
-
-  labels.push(day.toLocaleDateString("ar-DZ",{
-   day:"numeric",
-   month:"short"
-  }));
-
-  const total=orders
-   .filter(o=>{
-    if(o.status!=="delivered"||!o.created_at) return false;
-    const d=new Date(o.created_at);
-    return d.getFullYear()===day.getFullYear() &&
-     d.getMonth()===day.getMonth() &&
-     d.getDate()===day.getDate();
-   })
-   .reduce((sum,o)=>sum+Number(o.total||0),0);
-
+  labels.push(day.toLocaleDateString("ar-DZ",{day:"numeric",month:"short"}));
+  const total=orders.filter(o=>{
+   if(o.status!=="delivered"||!o.created_at) return false;
+   const d=new Date(o.created_at);
+   return d.getFullYear()===day.getFullYear()&&d.getMonth()===day.getMonth()&&d.getDate()===day.getDate();
+  }).reduce((s,o)=>s+Number(o.total||0),0);
   values.push(total);
  }
 
  const canvas=$("salesChart");
-
- if(canvas && window.Chart){
-  if(salesChartInstance){
-   salesChartInstance.destroy();
-  }
-
+ if(canvas&&window.Chart){
+  if(salesChartInstance) salesChartInstance.destroy();
   salesChartInstance=new Chart(canvas.getContext("2d"),{
    type:"line",
-   data:{
-    labels:labels,
-    datasets:[{
-     label:"المبيعات بالدينار",
-     data:values,
-     borderColor:"#d8ad62",
-     backgroundColor:"rgba(216,173,98,0.15)",
-     fill:true,
-     tension:0.35,
-     borderWidth:3,
-     pointRadius:5,
-     pointBackgroundColor:"#d8ad62"
-    }]
-   },
+   data:{labels,datasets:[{
+    label:"المبيعات بالدينار",data:values,
+    borderColor:"#d8ad62",backgroundColor:"rgba(216,173,98,0.15)",
+    fill:true,tension:.35,borderWidth:3,pointRadius:5,pointBackgroundColor:"#d8ad62"
+   }]},
    options:{
-    responsive:true,
-    maintainAspectRatio:false,
-    animation:{duration:800},
-    plugins:{
-     legend:{labels:{color:"#fff"}}
-    },
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:"#fff"}}},
     scales:{
      x:{ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}},
      y:{beginAtZero:true,ticks:{color:"#ccc"},grid:{color:"rgba(255,255,255,0.06)"}}
     }
    }
   });
-
-  setTimeout(()=>{
-   salesChartInstance.resize();
-  },300);
  }
 }
-function renderOrders(){
- const searchField=$("searchOrders");
- const filterField=$("filterOrders");
 
- const query=searchField ? searchField.value.trim().toLowerCase() : "";
- const filter=filterField ? filterField.value : "all";
+function renderOrders(){
+ const query=$("searchOrders")?$("searchOrders").value.trim().toLowerCase():"";
+ const filter=$("filterOrders")?$("filterOrders").value:"all";
 
  const filtered=orders.filter(order=>{
   const matchesFilter=filter==="all"||order.status===filter;
-  const matchesSearch=
-   String(order.id).includes(query)||
+  const matchesSearch=String(order.id).includes(query)||
    (order.customer_name||"").toLowerCase().includes(query)||
    (order.customer_phone||"").toLowerCase().includes(query);
-
   return matchesFilter&&matchesSearch;
  });
 
@@ -951,53 +828,35 @@ function renderOrders(){
  }
 
  $("ordersTable").innerHTML=filtered.map(order=>{
-  const date=order.created_at
-   ?new Date(order.created_at).toLocaleString("ar-DZ")
-   :"—";
-
+  const date=order.created_at?new Date(order.created_at).toLocaleString("ar-DZ"):"—";
   let actionButtons="";
 
   if(order.status==="pending"){
-   actionButtons=`
-    <button class="btn btn-success btn-small" data-order-status="accepted" data-id="${safe(order.id)}">قبول</button>
-    <button class="btn btn-danger btn-small" data-order-status="rejected" data-id="${safe(order.id)}">رفض</button>
-   `;
+   actionButtons=`<button class="btn btn-success btn-small" data-order-status="accepted" data-id="${safe(order.id)}">قبول</button>
+   <button class="btn btn-danger btn-small" data-order-status="rejected" data-id="${safe(order.id)}">رفض</button>`;
   }else if(order.status==="accepted"){
-   actionButtons=`
-    <button class="btn btn-gold btn-small" data-order-status="preparing" data-id="${safe(order.id)}">بدء التحضير</button>
-   `;
+   actionButtons=`<button class="btn btn-gold btn-small" data-order-status="preparing" data-id="${safe(order.id)}">بدء التحضير</button>`;
   }else if(order.status==="preparing"){
-   actionButtons=`
-    <button class="btn btn-success btn-small" data-order-status="ready" data-id="${safe(order.id)}">الطلب جاهز</button>
-   `;
+   actionButtons=`<button class="btn btn-success btn-small" data-order-status="ready" data-id="${safe(order.id)}">الطلب جاهز</button>`;
   }else if(order.status==="ready"){
-   actionButtons=`
-    <button class="btn btn-success btn-small" data-order-status="delivered" data-id="${safe(order.id)}">تم التسليم</button>
-   `;
+   actionButtons=`<button class="btn btn-success btn-small" data-order-status="delivered" data-id="${safe(order.id)}">تم التسليم</button>`;
   }
 
-  return `
-   <tr>
-    <td>#${safe(order.id)}</td>
-    <td>
-     <strong>${safe(order.customer_name)}</strong>
-     <div class="dish-category">${safe(order.customer_phone)}</div>
-    </td>
-    <td>${safe(date)}</td>
-    <td>${money(order.total)}</td>
-    <td>${statusBadge(order.status)}</td>
-    <td>
-     <div class="actions">
-      <button class="btn btn-dark btn-small" data-order-details="${safe(order.id)}">التفاصيل</button>
-      ${actionButtons}
-     </div>
-    </td>
-   </tr>
-  `;
+  return `<tr>
+   <td>#${safe(order.id)}</td>
+   <td><strong>${safe(order.customer_name)}</strong><div class="dish-category">${safe(order.customer_phone)}</div></td>
+   <td>${safe(date)}</td>
+   <td>${money(order.total)}</td>
+   <td>${statusBadge(order.status)}</td>
+   <td><div class="actions">
+    <button class="btn btn-dark btn-small" data-order-details="${safe(order.id)}">التفاصيل</button>
+    ${actionButtons}
+   </div></td>
+  </tr>`;
  }).join("");
 }
 
-// تغيير حالة الطلب
+// تغيير الحالة، والتسليم يتم عبر RPC لخصم المخزون مرة واحدة
 async function updateOrderStatus(id,newStatus){
  const order=orders.find(o=>String(o.id)===String(id));
  if(!order) return;
@@ -1017,50 +876,36 @@ async function updateOrderStatus(id,newStatus){
  }
 
  const button=document.querySelector(`[data-order-status="${newStatus}"][data-id="${CSS.escape(String(id))}"]`);
- if(button){
-  button.disabled=true;
-  button.textContent="جارٍ التحديث...";
- }
+ if(button){button.disabled=true;button.textContent="جارٍ التحديث...";}
 
  try{
-  const {error}=await db.from("orders")
-   .update({status:newStatus})
-   .eq("id",id);
+  if(newStatus==="delivered"){
+   const {error}=await db.rpc("deliver_order_and_deduct_stock",{p_order_id:Number(id)});
+   if(error) throw error;
+  }else{
+   const {error}=await db.from("orders").update({status:newStatus}).eq("id",id);
+   if(error) throw error;
+  }
 
-  if(error) throw error;
-
-  toast("تم تحديث حالة الطلب إلى: "+statusNames[newStatus]);
-  await loadOrders();
-
+  toast(newStatus==="delivered"?"تم تسليم الطلب وخصم المخزون بنجاح.":"تم تحديث حالة الطلب إلى: "+statusNames[newStatus]);
+  await Promise.all([loadOrders(),loadDishes(),loadStock()]);
  }catch(error){
   toast("تعذر تحديث الطلب: "+error.message,true);
   if(button) button.disabled=false;
  }
 }
 
-// عرض تفاصيل الطلب
 function viewOrderDetails(id){
  const order=orders.find(o=>String(o.id)===String(id));
  if(!order) return;
-
  const items=Array.isArray(order.items)?order.items:[];
+ const itemsHTML=items.length?items.map(item=>`
+  <div class="order-item">
+   <div><strong>${safe(item.name||"طبق")}</strong><div class="dish-category">${money(item.price)} × ${safe(item.quantity||1)}</div></div>
+   <strong>${money(Number(item.price||0)*Number(item.quantity||1))}</strong>
+  </div>`).join(""):'<p class="muted">لا توجد تفاصيل للأطباق في هذا الطلب.</p>';
 
- const itemsHTML=items.length
-  ?items.map(item=>`
-    <div class="order-item">
-     <div>
-      <strong>${safe(item.name||"طبق")}</strong>
-      <div class="dish-category">${money(item.price)} × ${safe(item.quantity||1)}</div>
-     </div>
-     <strong>${money(Number(item.price||0)*Number(item.quantity||1))}</strong>
-    </div>
-   `).join("")
-  :'<p class="muted">لا توجد تفاصيل للأطباق في هذا الطلب.</p>';
-
- const date=order.created_at
-  ?new Date(order.created_at).toLocaleString("ar-DZ")
-  :"—";
-
+ const date=order.created_at?new Date(order.created_at).toLocaleString("ar-DZ"):"—";
  $("orderDetailsContent").innerHTML=`
   <div class="order-info">
    <div><small>رقم الطلب</small><strong>#${safe(order.id)}</strong></div>
@@ -1071,88 +916,247 @@ function viewOrderDetails(id){
    <div><small>تاريخ الطلب</small><strong>${safe(date)}</strong></div>
    <div style="grid-column:1/-1"><small>العنوان</small><strong>${safe(order.customer_address||"غير محدد")}</strong></div>
   </div>
-
   <h3 style="color:var(--gold2);margin:20px 0 10px">الأطباق المطلوبة</h3>
   <div class="order-items">${itemsHTML}</div>
-
   <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)">
-   <strong>المجموع</strong>
-   <strong style="color:var(--gold2);font-size:20px">${money(order.total)}</strong>
-  </div>
- `;
-
+   <strong>المجموع</strong><strong style="color:var(--gold2);font-size:20px">${money(order.total)}</strong>
+  </div>`;
  $("orderModal").classList.add("show");
 }
 
-function closeOrderModal(){
- $("orderModal").classList.remove("show");
+function closeOrderModal(){$("orderModal").classList.remove("show");}
+
+// المخزون
+async function loadStock(){
+ if(loadingStock) return;
+ loadingStock=true;
+ $("stockTable").innerHTML='<tr><td colspan="5" class="empty">جارٍ تحميل المخزون...</td></tr>';
+
+ try{
+  const {data,error}=await db.from("menu_items")
+   .select("id,name,category,image_url,stock_quantity,stock_minimum")
+   .order("name");
+  if(error) throw error;
+
+  const {data:history,error:historyError}=await db.from("stock_movements")
+   .select("id,menu_item_id,quantity_change,movement_type,note,order_id,created_at")
+   .order("created_at",{ascending:false})
+   .limit(50);
+  if(historyError) throw historyError;
+
+  // تحديث بيانات المخزون في قائمة الأطباق أيضاً
+  (data||[]).forEach(stockDish=>{
+   const existing=dishes.find(d=>String(d.id)===String(stockDish.id));
+   if(existing){
+    existing.stock_quantity=stockDish.stock_quantity;
+    existing.stock_minimum=stockDish.stock_minimum;
+   }
+  });
+
+  movements=history||[];
+  renderStock(data||[]);
+ }catch(error){
+  $("stockTable").innerHTML='<tr><td colspan="5" class="empty">تعذر تحميل المخزون: '+safe(error.message)+'</td></tr>';
+  toast("تعذر تحميل المخزون: "+error.message,true);
+ }finally{
+  loadingStock=false;
+ }
 }
 
-// ===============================
-// التنقل بين أقسام اللوحة
-// ===============================
+function renderStock(stockDishes=dishes){
+ const low=stockDishes.filter(d=>stockState(d)==="low").length;
+ const empty=stockDishes.filter(d=>stockState(d)==="empty").length;
+ const units=stockDishes.reduce((sum,d)=>sum+Number(d.stock_quantity||0),0);
 
+ $("stockTotal").textContent=stockDishes.length;
+ $("stockLow").textContent=low;
+ $("stockEmpty").textContent=empty;
+ $("stockUnits").textContent=units;
+
+ const alerts=stockDishes.filter(d=>stockState(d)!=="good");
+ if(!alerts.length){
+  $("stockAlerts").innerHTML='<div class="notice">✓ جميع الأطباق لديها مخزون أعلى من حد التنبيه.</div>';
+ }else{
+  $("stockAlerts").innerHTML=`<div class="notice">⚠️ يوجد ${alerts.length} طبق يحتاج إلى متابعة:
+   ${alerts.map(d=>`<strong>${safe(d.name)}</strong> (${Number(d.stock_quantity||0)} متبقي)`).join("، ")}
+  </div>`;
+ }
+
+ const query=$("searchStock").value.trim().toLowerCase();
+ const filter=$("filterStock").value;
+
+ const filtered=stockDishes.filter(d=>{
+  const matches=(d.name||"").toLowerCase().includes(query)||
+   (d.category||"").toLowerCase().includes(query);
+  const state=stockState(d);
+  const matchesState=filter==="all"||
+   (filter==="low"&&state==="low")||
+   (filter==="empty"&&state==="empty")||
+   (filter==="good"&&state==="good");
+  return matches&&matchesState;
+ });
+
+ if(!filtered.length){
+  $("stockTable").innerHTML='<tr><td colspan="5" class="empty">لا توجد أطباق مطابقة.</td></tr>';
+ }else{
+  $("stockTable").innerHTML=filtered.map(d=>`
+   <tr>
+    <td><div class="dish-cell">
+     <img src="${safe(d.image_url||"")}" alt="">
+     <div><div class="dish-name">${safe(d.name)}</div><div class="dish-category">${safe(d.category||"")}</div></div>
+    </div></td>
+    <td><span class="stock-number">${Number(d.stock_quantity||0)}</span></td>
+    <td>${Number(d.stock_minimum||0)}</td>
+    <td>${stockBadge(d)}</td>
+    <td><div class="actions">
+     <button class="btn btn-success btn-small" data-stock-add="${safe(d.id)}">＋ زيادة</button>
+     <button class="btn btn-danger btn-small" data-stock-remove="${safe(d.id)}">− إنقاص</button>
+     <button class="btn btn-dark btn-small" data-stock-min="${safe(d.id)}">حد التنبيه</button>
+    </div></td>
+   </tr>`).join("");
+ }
+
+ renderMovements();
+}
+
+function renderMovements(){
+ if(!movements.length){
+  $("movementTable").innerHTML='<tr><td colspan="6" class="empty">لا توجد حركات مخزون مسجلة بعد.</td></tr>';
+  return;
+ }
+
+ const movementNames={sale:"خصم عند التسليم",manual:"تعديل يدوي"};
+ $("movementTable").innerHTML=movements.map(m=>{
+  const dish=dishes.find(d=>String(d.id)===String(m.menu_item_id));
+  const date=m.created_at?new Date(m.created_at).toLocaleString("ar-DZ"):"—";
+  const quantity=Number(m.quantity_change||0);
+  return `<tr>
+   <td>${safe(date)}</td>
+   <td>${safe(dish?.name||("طبق #"+m.menu_item_id))}</td>
+   <td>${safe(movementNames[m.movement_type]||m.movement_type||"—")}</td>
+   <td><strong class="${quantity<0?"stock-danger":"stock-number"}">${quantity>0?"+":""}${quantity}</strong></td>
+   <td>${safe(m.note||"—")}</td>
+   <td>${m.order_id?"#"+safe(m.order_id):"—"}</td>
+  </tr>`;
+ }).join("");
+}
+
+async function adjustStock(id,change,note){
+ if(!change||!Number.isInteger(change)){
+  toast("أدخل كمية صحيحة.",true);
+  return;
+ }
+
+ const dish=dishes.find(d=>String(d.id)===String(id));
+ if(!dish) return;
+
+ if(change<0&&Number(dish.stock_quantity||0)<Math.abs(change)){
+  toast("الكمية المطلوبة أكبر من المخزون المتوفر.",true);
+  return;
+ }
+
+ try{
+  const {error}=await db.rpc("adjust_stock",{
+   p_item_id:Number(id),
+   p_change:change,
+   p_note:note||"تعديل يدوي"
+  });
+  if(error) throw error;
+
+  toast("تم تحديث المخزون بنجاح.");
+  await Promise.all([loadDishes(),loadStock()]);
+ }catch(error){
+  toast("تعذر تعديل المخزون: "+error.message,true);
+ }
+}
+
+async function changeStock(id,direction){
+ const dish=dishes.find(d=>String(d.id)===String(id));
+ if(!dish) return;
+
+ const answer=prompt(
+  direction>0?"كم وحدة تريد إضافتها إلى مخزون "+dish.name+"؟":"كم وحدة تريد إنقاصها من مخزون "+dish.name+"؟",
+  "1"
+ );
+ if(answer===null) return;
+
+ const amount=Number(answer);
+ if(!Number.isInteger(amount)||amount<=0){
+  toast("أدخل عدداً صحيحاً أكبر من صفر.",true);
+  return;
+ }
+
+ const note=prompt("اكتب ملاحظة للحركة (اختياري):",direction>0?"إضافة مخزون":"إنقاص مخزون");
+ if(note===null) return;
+
+ await adjustStock(id,amount*direction,note.trim()||(direction>0?"إضافة مخزون":"إنقاص مخزون"));
+}
+
+async function editStockMinimum(id){
+ const dish=dishes.find(d=>String(d.id)===String(id));
+ if(!dish) return;
+
+ const answer=prompt("أدخل الحد الأدنى للتنبيه عن "+dish.name, String(dish.stock_minimum??5));
+ if(answer===null) return;
+
+ const minimum=Number(answer);
+ if(!Number.isInteger(minimum)||minimum<0){
+  toast("أدخل رقماً صحيحاً يساوي صفراً أو أكثر.",true);
+  return;
+ }
+
+ const {error}=await db.from("menu_items")
+  .update({stock_minimum:minimum})
+  .eq("id",id);
+
+ if(error){toast("تعذر تحديث الحد الأدنى: "+error.message,true);return;}
+ toast("تم تحديث حد التنبيه.");
+ await Promise.all([loadDishes(),loadStock()]);
+}
+
+// التنقل
 function showSection(section){
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
  document.querySelectorAll(".nav-btn[data-section]").forEach(b=>b.classList.remove("active"));
 
  const target=$("section-"+section);
  if(target) target.classList.add("active");
-
  const nav=document.querySelector(`[data-section="${section}"]`);
  if(nav) nav.classList.add("active");
 
  const titles={
-  overview:"لوحة التحكم",
-  menu:"إدارة قائمة الطعام",
-  orders:"إدارة الطلبات",
-  stock:"إدارة المخزون",
-  settings:"إعدادات المطعم"
+  overview:"لوحة التحكم",menu:"إدارة قائمة الطعام",
+  orders:"إدارة الطلبات",stock:"إدارة المخزون",settings:"إعدادات المطعم"
  };
-
  $("pageTitle").textContent=titles[section]||"لوحة الإدارة";
 
- if(section==="orders"){
-  loadOrders();
- }
+ if(section==="orders") loadOrders();
+ if(section==="stock") loadStock();
 }
 
-// ===============================
 // الأحداث
-// ===============================
-
 $("loginButton").addEventListener("click",login);
-$("loginPassword").addEventListener("keydown",e=>{
- if(e.key==="Enter") login();
-});
+$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
 $("logoutButton").addEventListener("click",logout);
 
 document.querySelectorAll("[data-section]").forEach(btn=>{
  btn.addEventListener("click",()=>showSection(btn.dataset.section));
 });
-
 document.querySelectorAll("[data-goto]").forEach(btn=>{
  btn.addEventListener("click",()=>showSection(btn.dataset.goto));
 });
 
 $("addDishButton").addEventListener("click",()=>openDishModal());
-
-$("goAddDish").addEventListener("click",()=>{
- showSection("menu");
- openDishModal();
-});
-
+$("goAddDish").addEventListener("click",()=>{showSection("menu");openDishModal();});
 $("closeModal").addEventListener("click",closeDishModal);
 $("cancelDish").addEventListener("click",closeDishModal);
 $("dishForm").addEventListener("submit",saveDish);
-
 $("searchDish").addEventListener("input",renderDishTable);
 $("filterDish").addEventListener("change",renderDishTable);
 
 $("dishImage").addEventListener("change",e=>{
  const file=e.target.files[0];
  if(!file) return;
-
  if(previewUrl) URL.revokeObjectURL(previewUrl);
  previewUrl=URL.createObjectURL(file);
  $("imagePreview").innerHTML=`<img src="${previewUrl}" alt="معاينة الصورة">`;
@@ -1162,7 +1166,6 @@ $("dishTable").addEventListener("click",e=>{
  const edit=e.target.closest("[data-edit]");
  const toggle=e.target.closest("[data-toggle]");
  const del=e.target.closest("[data-delete]");
-
  if(edit) editDish(edit.dataset.edit);
  if(toggle) toggleDish(toggle.dataset.toggle);
  if(del) deleteDish(del.dataset.delete);
@@ -1173,67 +1176,61 @@ $("recentDishes").addEventListener("click",e=>{
  if(edit) editDish(edit.dataset.edit);
 });
 
-// أحداث الطلبات
-const refreshOrdersButton=$("refreshOrders");
-if(refreshOrdersButton){
- refreshOrdersButton.addEventListener("click",loadOrders);
-}
-const searchOrdersField=$("searchOrders");
-if(searchOrdersField){
- searchOrdersField.addEventListener("input",renderOrders);
-}
-const filterOrdersField=$("filterOrders");
-if(filterOrdersField){
- filterOrdersField.addEventListener("change",renderOrders);
-}
+$("refreshOrders").addEventListener("click",loadOrders);
+$("searchOrders").addEventListener("input",renderOrders);
+$("filterOrders").addEventListener("change",renderOrders);
 
 $("ordersTable").addEventListener("click",e=>{
  const details=e.target.closest("[data-order-details]");
  const statusButton=e.target.closest("[data-order-status]");
-
- if(details){
-  viewOrderDetails(details.dataset.orderDetails);
-  return;
- }
-
- if(statusButton){
-  updateOrderStatus(statusButton.dataset.id,statusButton.dataset.orderStatus);
- }
+ if(details){viewOrderDetails(details.dataset.orderDetails);return;}
+ if(statusButton) updateOrderStatus(statusButton.dataset.id,statusButton.dataset.orderStatus);
 });
 
 $("closeOrderModal").addEventListener("click",closeOrderModal);
 
-// إغلاق النوافذ عند الضغط خارجها
+$("refreshStock").addEventListener("click",loadStock);
+$("searchStock").addEventListener("input",()=>renderStock());
+$("filterStock").addEventListener("change",()=>renderStock());
+
+$("stockTable").addEventListener("click",e=>{
+ const add=e.target.closest("[data-stock-add]");
+ const remove=e.target.closest("[data-stock-remove]");
+ const minimum=e.target.closest("[data-stock-min]");
+ if(add) changeStock(add.dataset.stockAdd,1);
+ if(remove) changeStock(remove.dataset.stockRemove,-1);
+ if(minimum) editStockMinimum(minimum.dataset.stockMin);
+});
+
 $("dishModal").addEventListener("click",e=>{
  if(e.target===$("dishModal")) closeDishModal();
 });
-
 $("orderModal").addEventListener("click",e=>{
  if(e.target===$("orderModal")) closeOrderModal();
 });
 
-// استعادة الجلسة إذا كان المدير قد سجل دخوله سابقاً
+// استعادة جلسة المدير
 (async function restoreSession(){
- const {data}=await db.auth.getSession();
- if(!data.session) return;
-
  try{
+  const {data,error}=await db.auth.getSession();
+  if(error) throw error;
+  if(!data.session) return;
+
   await verifyAdmin(data.session.user);
   currentUser=data.session.user;
-
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
 
   await loadDishes();
   await loadOrders();
+  await loadStock();
  }catch(error){
   await db.auth.signOut();
   $("loginMessage").textContent=error.message;
  }
 })();
 
-const date=new Date();
-$("todayText").textContent="إدارة مطعم جرجرة • "+date.toLocaleDateString("ar-DZ");
+$("todayText").textContent="إدارة مطعم جرجرة • "+new Date().toLocaleDateString("ar-DZ");
 </script>
 </body>
 </html>
